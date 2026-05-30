@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – CartStore.com</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='20' width='100' height='100' fill='%232563EB'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>C</text></svg>">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-bolt"></i></div><div class="logo-text">Cart<span>Store</span></div></a>
+      <div class="header-actions">
+        <a href="index.html" class="header-action-btn"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="#" class="header-action-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-page">
+    <div class="container">
+      <div class="dash-layout">
+
+        <!-- Sidebar -->
+        <div class="dash-sidebar">
+          <div class="dash-profile-card">
+            <div class="dash-avatar" id="sidebarAvatar">
+              <span id="sidebarAvatarLetter">U</span>
+              <div class="avatar-edit" onclick="switchTab('profile')"><i class="fas fa-camera"></i></div>
+            </div>
+            <div class="dash-profile-name" id="sidebarName">User</div>
+            <div class="dash-profile-email" id="sidebarEmail">user@email.com</div>
+          </div>
+          <div class="dash-wallet">
+            <div class="dash-wallet-label">Virtual Balance</div>
+            <div class="dash-wallet-amount">৳<span id="sidebarWallet">0</span></div>
+          </div>
+          <nav class="dash-nav">
+            <div class="dash-nav-item active" onclick="switchTab('profile')"><i class="fas fa-user"></i> My Profile</div>
+            <div class="dash-nav-item" onclick="switchTab('orders')"><i class="fas fa-receipt"></i> Order History</div>
+            <div class="dash-nav-item" onclick="switchTab('tracking')"><i class="fas fa-truck"></i> Track Order</div>
+            <div class="dash-nav-item" onclick="switchTab('tickets')"><i class="fas fa-headset"></i> Support</div>
+            <div class="dash-nav-item dash-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</div>
+          </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="dash-main" id="dashMain"></div>
+
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    let currentUser = null;
+
+    function init() {
+      const saved = localStorage.getItem('cartStoreCurrentUser');
+      if (!saved) { window.location.href = 'login.html'; return; }
+      currentUser = JSON.parse(saved);
+      updateSidebar();
+      switchTab('profile');
+    }
+
+    function updateSidebar() {
+      document.getElementById('sidebarName').textContent = currentUser.name || 'User';
+      document.getElementById('sidebarEmail').textContent = currentUser.email;
+      document.getElementById('sidebarWallet').textContent = (currentUser.wallet || 0).toLocaleString();
+      
+      const avatarEl = document.getElementById('sidebarAvatar');
+      if (currentUser.avatar) {
+        avatarEl.innerHTML = `<img src="${currentUser.avatar}" alt="Avatar"><div class="avatar-edit" onclick="switchTab('profile')"><i class="fas fa-camera"></i></div>`;
+      } else {
+        avatarEl.innerHTML = `<span id="sidebarAvatarLetter">${(currentUser.name || 'U').charAt(0).toUpperCase()}</span><div class="avatar-edit" onclick="switchTab('profile')"><i class="fas fa-camera"></i></div>`;
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.dash-nav-item').forEach(n => n.classList.remove('active'));
+      const navItem = document.querySelector(`.dash-nav-item[onclick*="${tab}"]`);
+      if (navItem) navItem.classList.add('active');
+
+      const main = document.getElementById('dashMain');
+      switch(tab) {
+        case 'profile': renderProfile(main); break;
+        case 'orders': renderOrders(main); break;
+        case 'tracking': renderTracking(main); break;
+        case 'tickets': renderTickets(main); break;
+      }
+    }
+
+    // ========== PROFILE ==========
+    function renderProfile(el) {
+      el.innerHTML = `
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <div class="dash-card-title"><i class="fas fa-user-pen"></i> Edit Profile</div>
+          </div>
+          <div class="profile-avatar-section">
+            <div class="profile-avatar-large" id="profileAvatar">
+              ${currentUser.avatar ? `<img src="${currentUser.avatar}" alt="Avatar">` : `<span>${(currentUser.name||'U').charAt(0).toUpperCase()}</span>`}
+              <div class="pav-edit" onclick="document.getElementById('avatarInput').click()"><i class="fas fa-camera"></i></div>
+            </div>
+            <input type="file" id="avatarInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+            <button class="profile-upload-btn" onclick="document.getElementById('avatarInput').click()"><i class="fas fa-camera"></i> Change Photo</button>
+          </div>
+          <div class="profile-grid">
+            <div class="form-group">
+              <label><i class="fas fa-user"></i> Full Name</label>
+              <input type="text" id="editName" class="login-input" value="${currentUser.name || ''}">
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-envelope"></i> Email</label>
+              <input type="email" class="login-input" value="${currentUser.email || ''}" disabled style="opacity:0.6;cursor:not-allowed;">
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-phone"></i> Phone Number</label>
+              <input type="tel" id="editPhone" class="login-input" value="${currentUser.phone || ''}" placeholder="01XXXXXXXXX">
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-calendar"></i> Member Since</label>
+              <input type="text" class="login-input" value="${new Date(currentUser.joinedAt).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}" disabled style="opacity:0.6;cursor:not-allowed;">
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <div class="form-group">
+              <label><i class="fas fa-lock"></i> New Password (leave blank to keep current)</label>
+              <input type="password" id="editPassword" class="login-input" placeholder="••••••••">
+            </div>
+          </div>
+          <div style="margin-top:20px;">
+            <button class="profile-save-btn" onclick="saveProfile()"><i class="fas fa-check"></i> Save Changes</button>
+          </div>
+        </div>`;
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        currentUser.avatar = e.target.result;
+        saveUser();
+        updateSidebar();
+        const av = document.getElementById('profileAvatar');
+        if (av) av.innerHTML = `<img src="${e.target.result}" alt="Avatar"><div class="pav-edit" onclick="document.getElementById('avatarInput').click()"><i class="fas fa-camera"></i></div>`;
+        showToast('Profile photo updated!', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveProfile() {
+      const name = document.getElementById('editName').value.trim();
+      const phone = document.getElementById('editPhone').value.trim();
+      const password = document.getElementById('editPassword').value;
+      if (!name) { showToast('Name is required', 'error'); return; }
+      currentUser.name = name;
+      currentUser.phone = phone;
+      if (password && password.length >= 6) currentUser.password = password;
+      else if (password && password.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
+      saveUser();
+      updateSidebar();
+      showToast('Profile saved successfully!', 'success');
+    }
+
+    // ========== ORDERS ==========
+    function renderOrders(el) {
+      const orders = JSON.parse(localStorage.getItem('cartStoreOrders_' + currentUser.id) || '[]');
+      let content = '';
+      if (orders.length === 0) {
+        content = `<div class="no-data"><i class="fas fa-receipt"></i><p>No orders yet. Start shopping!</p></div>`;
+      } else {
+        content = `
+          <div style="overflow-x:auto;">
+          <table class="order-table">
+            <thead><tr><th>Invoice</th><th>Product</th><th>Package</th><th>Method</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+            ${orders.map(o => `
+              <tr>
+                <td style="font-weight:700;color:var(--primary);font-size:0.82rem;">${o.invoiceId || '-'}</td>
+                <td style="font-weight:600;">${o.product}</td>
+                <td>${o.package}</td>
+                <td>${o.paymentMethod || '-'}</td>
+                <td style="font-weight:700;">৳${(o.finalPrice||o.price||0).toLocaleString()}</td>
+                <td><span class="order-status ${o.status?.includes('Completed')?'completed':o.status?.includes('Processing')?'processing':o.status?.includes('Cancel')?'cancelled':'pending'}">
+                  <i class="fas ${o.status?.includes('Completed')?'fa-check-circle':o.status?.includes('Processing')?'fa-clock':'fa-hourglass-half'}"></i>
+                  ${o.status || 'Pending'}</span></td>
+                <td style="font-size:0.78rem;color:var(--text-muted);">${o.timestamp ? new Date(o.timestamp).toLocaleDateString() : '-'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+          </div>`;
+      }
+
+      el.innerHTML = `
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <div class="dash-card-title"><i class="fas fa-receipt"></i> Order History</div>
+          </div>
+          ${content}
+        </div>`;
+    }
+
+    // ========== TRACKING ==========
+    function renderTracking(el) {
+      const orders = JSON.parse(localStorage.getItem('cartStoreOrders_' + currentUser.id) || '[]');
+      el.innerHTML = `
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <div class="dash-card-title"><i class="fas fa-truck"></i> Track Order</div>
+          </div>
+          <div class="form-group" style="margin-bottom:24px;">
+            <label><i class="fas fa-search"></i> Enter Invoice ID</label>
+            <div style="display:flex;gap:10px;">
+              <input type="text" id="trackInput" class="login-input" placeholder="e.g., CS-123456" style="flex:1;">
+              <button class="profile-save-btn" onclick="trackOrder()" style="white-space:nowrap;"><i class="fas fa-search"></i> Track</button>
+            </div>
+          </div>
+          <div id="trackResult"></div>
+          ${orders.length > 0 ? `
+          <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border-light);">
+            <h4 style="font-size:0.88rem;font-weight:700;color:var(--text-primary);margin-bottom:12px;"><i class="fas fa-clock-rotate-left" style="color:var(--primary);"></i> Recent Orders</h4>
+            ${orders.slice(-5).reverse().map(o => `
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border-light);flex-wrap:wrap;gap:8px;">
+                <div>
+                  <div style="font-weight:700;font-size:0.85rem;color:var(--text-primary);">${o.product} — ${o.package}</div>
+                  <div style="font-size:0.75rem;color:var(--text-muted);">${o.invoiceId || '-'} • ${o.timestamp ? new Date(o.timestamp).toLocaleDateString() : '-'}</div>
+                </div>
+                <span class="order-status ${o.status?.includes('Completed')?'completed':o.status?.includes('Processing')?'processing':'pending'}">
+                  ${o.status || 'Pending'}
+                </span>
+              </div>`).join('')}
+          </div>` : '<div class="no-data"><i class="fas fa-truck"></i><p>No orders to track</p></div>'}
+        </div>`;
+    }
+
+    function trackOrder() {
+      const input = document.getElementById('trackInput').value.trim();
+      const resultEl = document.getElementById('trackResult');
+      if (!input) { showToast('Please enter an Invoice ID', 'error'); return; }
+      const orders = JSON.parse(localStorage.getItem('cartStoreOrders_' + currentUser.id) || '[]');
+      const found = orders.find(o => o.invoiceId === input);
+      if (found) {
+        const isCompleted = found.status?.includes('Completed');
+        resultEl.innerHTML = `
+          <div style="padding:20px;background:var(--primary-bg);border:1.5px solid rgba(37,99,235,0.15);border-radius:var(--radius-lg);">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+              <div style="width:36px;height:36px;background:${isCompleted?'var(--success)':'var(--primary)'};color:var(--white);border-radius:50%;display:flex;align-items:center;justify-content:center;"><i class="fas ${isCompleted?'fa-check':'fa-clock'}"></i></div>
+              <div><div style="font-weight:800;color:var(--text-primary);">${found.product}</div><div style="font-size:0.78rem;color:var(--text-muted);">${found.invoiceId}</div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;align-items:center;gap:10px;"><div style="width:22px;height:22px;background:var(--success);color:var(--white);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.6rem;"><i class="fas fa-check"></i></div><span style="font-size:0.85rem;font-weight:600;">Order Placed</span></div>
+              <div style="display:flex;align-items:center;gap:10px;"><div style="width:22px;height:22px;background:${isCompleted?'var(--success)':'var(--warning)'};color:var(--white);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.6rem;"><i class="fas ${isCompleted?'fa-check':'fa-clock'}"></i></div><span style="font-size:0.85rem;font-weight:600;color:${isCompleted?'var(--text-primary)':'var(--warning)'};">${isCompleted?'Delivered':'Processing'}</span></div>
+              ${!isCompleted ? `<div style="display:flex;align-items:center;gap:10px;opacity:0.4;"><div style="width:22px;height:22px;background:var(--gray-300);color:var(--white);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.6rem;"><i class="fas fa-clock"></i></div><span style="font-size:0.85rem;font-weight:600;color:var(--text-muted);">Delivery</span></div>` : ''}
+            </div>
+          </div>`;
+      } else {
+        resultEl.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:0.88rem;"><i class="fas fa-exclamation-circle" style="color:var(--warning);font-size:1.2rem;"></i><br>Order not found. Check the Invoice ID.</div>`;
+      }
+    }
+
+    // ========== SUPPORT TICKETS ==========
+    function renderTickets(el) {
+      const tickets = JSON.parse(localStorage.getItem('cartStoreTickets_' + currentUser.id) || '[]');
+      el.innerHTML = `
+        <div class="dash-card">
+          <div class="dash-card-header">
+            <div class="dash-card-title"><i class="fas fa-headset"></i> Support Tickets</div>
+            <button class="profile-save-btn" onclick="createTicket()" style="padding:10px 20px;font-size:0.82rem;"><i class="fas fa-plus"></i> New Ticket</button>
+          </div>
+          ${tickets.length === 0 ? `
+            <div class="no-data"><i class="fas fa-headset"></i><p>No support tickets yet</p>
+            <p style="font-size:0.78rem;margin-top:8px;">Need help? <a href="https://wa.me/8801558086520" target="_blank" style="color:var(--primary);font-weight:700;">Chat on WhatsApp</a></p></div>`
+          : tickets.map(t => `
+            <div class="ticket-item">
+              <div class="ticket-header">
+                <span class="ticket-subject">${t.subject}</span>
+                <span class="order-status ${t.status==='Open'?'pending':'completed'}">${t.status}</span>
+              </div>
+              <div class="ticket-msg">${t.message.substring(0,100)}${t.message.length>100?'...':''}</div>
+              <div class="ticket-date">${new Date(t.createdAt).toLocaleDateString()}</div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    function createTicket() {
+      const subject = prompt('Ticket Subject:');
+      if (!subject) return;
+      const message = prompt('Describe your issue:');
+      if (!message) return;
+      const tickets = JSON.parse(localStorage.getItem('cartStoreTickets_' + currentUser.id) || '[]');
+      tickets.push({ subject, message, status: 'Open', createdAt: new Date().toISOString() });
+      localStorage.setItem('cartStoreTickets_' + currentUser.id, JSON.stringify(tickets));
+      showToast('Ticket created!', 'success');
+      switchTab('tickets');
+    }
+
+    // ========== HELPERS ==========
+    function saveUser() {
+      localStorage.setItem('cartStoreCurrentUser', JSON.stringify(currentUser));
+      const users = JSON.parse(localStorage.getItem('cartStoreUsers') || '[]');
+      const idx = users.findIndex(u => u.id === currentUser.id);
+      if (idx !== -1) { users[idx] = currentUser; localStorage.setItem('cartStoreUsers', JSON.stringify(users)); }
+    }
+
+    function logout() {
+      localStorage.removeItem('cartStoreCurrentUser');
+      showToast('Logged out successfully', 'success');
+      setTimeout(() => window.location.href = 'index.html', 800);
+    }
+
+    function showToast(msg, type='info') {
+      const c = document.getElementById('toastContainer'), t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = `<i class="fas ${type==='success'?'fa-circle-check':type==='error'?'fa-circle-exclamation':'fa-circle-info'}"></i> ${msg}`;
+      c.appendChild(t);
+      setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(40px)'; t.style.transition='all 0.3s'; setTimeout(()=>t.remove(),300); }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

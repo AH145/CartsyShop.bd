@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed – CartStore.com</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='20' width='100' height='100' fill='%232563EB'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>C</text></svg>">
+  <!-- html2canvas for saving receipt as image -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    /* ============================================
+       CONFIRMATION PAGE STYLES
+       ============================================ */
+
+    .cf-wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+    }
+
+    /* Steps indicator */
+    .ck-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 24px 0 8px;
+    }
+
+    .ck-step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gray-400);
+    }
+
+    .ck-step-item.done { color: var(--success); }
+
+    .ck-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .ck-step-item.done .ck-step-num {
+      border: 2px solid var(--success);
+      background: var(--success);
+      color: var(--white);
+    }
+
+    .ck-step-line {
+      width: 40px;
+      height: 2px;
+      background: var(--success);
+      margin: 0 8px;
+      flex-shrink: 0;
+    }
+
+    @media(max-width:768px) {
+      .ck-step-item span { display: none; }
+    }
+
+    /* Success icon */
+    .cf-success-icon {
+      width: 72px;
+      height: 72px;
+      background: #D1FAE5;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      animation: cfPopIn 0.5s ease;
+    }
+
+    .cf-success-icon i {
+      font-size: 2rem;
+      color: #059669;
+    }
+
+    @keyframes cfPopIn {
+      0% { transform: scale(0); opacity: 0; }
+      60% { transform: scale(1.15); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .cf-success-title {
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      margin-bottom: 6px;
+    }
+
+    .cf-success-sub {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--gray-500);
+      margin-bottom: 28px;
+    }
+
+    /* ============================================
+       RECEIPT CARD
+       ============================================ */
+    .cf-receipt {
+      background: var(--white);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .cf-receipt-head {
+      background: var(--gray-900);
+      color: var(--white);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cf-receipt-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cf-receipt-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cf-receipt-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .cf-receipt-logo .fallback {
+      color: var(--white);
+      font-size: 1rem;
+    }
+
+    .cf-receipt-sitename {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .cf-receipt-sitename span { color: #60A5FA; }
+
+    .cf-receipt-status {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6EE7B7;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cf-receipt-body {
+      padding: 24px;
+    }
+
+    .cf-receipt-order-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 2px dashed var(--gray-200);
+    }
+
+    .cf-order-id-label {
+      font-size: 0.72rem;
+      color: var(--gray-400);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 2px;
+    }
+
+    .cf-order-id {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--gray-900);
+    }
+
+    .cf-order-date {
+      font-size: 0.78rem;
+      color: var(--gray-500);
+      text-align: right;
+    }
+
+    .cf-order-date strong {
+      display: block;
+      color: var(--gray-700);
+      font-size: 0.82rem;
+    }
+
+    /* Detail rows */
+    .cf-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .cf-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-100);
+      gap: 12px;
+    }
+
+    .cf-row:last-child { border-bottom: none; }
+
+    .cf-row-label {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .cf-row-value {
+      font-size: 0.82rem;
+      color: var(--gray-800);
+      font-weight: 600;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    .cf-row-value.highlight {
+      color: var(--primary);
+    }
+
+    .cf-row-full {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .cf-row-full:last-child { border-bottom: none; }
+
+    .cf-row-full-label {
+      font-size: 0.72rem;
+      color: var(--gray-400);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .cf-row-full-value {
+      font-size: 0.85rem;
+      color: var(--gray-800);
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    /* Section divider */
+    .cf-divider {
+      border: none;
+      border-top: 2px dashed var(--gray-200);
+      margin: 16px 0;
+    }
+
+    /* Total */
+    .cf-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0 0;
+      margin-top: 4px;
+    }
+
+    .cf-total-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .cf-total-value {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    /* Footer of receipt */
+    .cf-receipt-foot {
+      background: var(--gray-50);
+      padding: 16px 24px;
+      text-align: center;
+      border-top: 1px solid var(--gray-200);
+    }
+
+    .cf-receipt-foot p {
+      font-size: 0.72rem;
+      color: var(--gray-400);
+      line-height: 1.5;
+    }
+
+    .cf-receipt-foot p strong {
+      color: var(--gray-600);
+    }
+
+    /* ============================================
+       WATERMARK
+       — Hard to remove: covers entire receipt,
+         rotated, semi-transparent, repeated
+       ============================================ */
+    .cf-watermark {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .cf-watermark-text {
+      position: absolute;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: rgba(37, 99, 235, 0.06);
+      white-space: nowrap;
+      transform: rotate(-35deg);
+      user-select: none;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* Main big centered watermark */
+    .cf-watermark-text.main {
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-35deg);
+      font-size: 3.5rem;
+      color: rgba(37, 99, 235, 0.05);
+    }
+
+    /* Repeated pattern watermarks */
+    .cf-watermark-text:nth-child(2) { top: 8%; left: -5%; }
+    .cf-watermark-text:nth-child(3) { top: 18%; left: 15%; }
+    .cf-watermark-text:nth-child(4) { top: 28%; left: -10%; }
+    .cf-watermark-text:nth-child(5) { top: 38%; left: 20%; }
+    .cf-watermark-text:nth-child(6) { top: 48%; left: -8%; }
+    .cf-watermark-text:nth-child(7) { top: 58%; left: 12%; }
+    .cf-watermark-text:nth-child(8) { top: 68%; left: -5%; }
+    .cf-watermark-text:nth-child(9) { top: 78%; left: 18%; }
+    .cf-watermark-text:nth-child(10) { top: 88%; left: -10%; }
+    .cf-watermark-text:nth-child(11) { top: 5%; left: 55%; }
+    .cf-watermark-text:nth-child(12) { top: 15%; left: 70%; }
+    .cf-watermark-text:nth-child(13) { top: 35%; left: 60%; }
+    .cf-watermark-text:nth-child(14) { top: 55%; left: 65%; }
+    .cf-watermark-text:nth-child(15) { top: 75%; left: 58%; }
+    .cf-watermark-text:nth-child(16) { top: 92%; left: 70%; }
+
+    /* Small diagonal verified stamp */
+    .cf-stamp {
+      position: absolute;
+      bottom: 80px;
+      right: 24px;
+      width: 90px;
+      height: 90px;
+      border: 3px solid rgba(16, 185, 129, 0.15);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transform: rotate(-15deg);
+      z-index: 11;
+      pointer-events: none;
+    }
+
+    .cf-stamp i {
+      font-size: 1.4rem;
+      color: rgba(16, 185, 129, 0.2);
+    }
+
+    .cf-stamp span {
+      font-size: 0.5rem;
+      font-weight: 800;
+      color: rgba(16, 185, 129, 0.2);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* ============================================
+       ACTION BUTTONS
+       ============================================ */
+    .cf-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .cf-btn {
+      flex: 1;
+      padding: 14px;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .cf-btn-primary {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    .cf-btn-primary:hover { background: var(--primary-dark); }
+
+    .cf-btn-secondary {
+      background: var(--white);
+      color: var(--gray-700);
+      border: 2px solid var(--gray-200);
+    }
+
+    .cf-btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Saving state */
+    .cf-saving {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      background: var(--primary-lighter);
+      color: var(--primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: var(--radius);
+      margin-top: 24px;
+    }
+
+    .cf-saving.show { display: flex; }
+
+    .cf-saving .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--primary-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Note section */
+    .cf-note {
+      background: #FEF3C7;
+      border: 1px solid #FDE68A;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-top: 20px;
+      font-size: 0.78rem;
+      color: #92400E;
+      line-height: 1.6;
+      display: flex;
+      gap: 10px;
+    }
+
+    .cf-note i {
+      font-size: 1rem;
+      color: #D97706;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 480px) {
+      .cf-wrap { padding: 16px 16px 32px; }
+
+      .cf-success-title { font-size: 1.2rem; }
+
+      .cf-receipt-body { padding: 16px; }
+
+      .cf-receipt-head { padding: 14px 16px; }
+
+      .cf-receipt-foot { padding: 12px 16px; }
+
+      .cf-actions { flex-direction: column; }
+
+      .cf-watermark-text.main { font-size: 2.2rem; }
+
+      .cf-total-value { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======== HEADER ======== -->
+  <header class="header">
+    <div class="container">
+      <div class="header-top">
+        <a href="index.html" class="logo">
+          <img src="images/logo.png" alt="CartStore" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="logo-fallback" style="display:none;">
+            <div class="logo-icon-box"><i class="fas fa-bolt"></i></div>
+            Cart<span>Store</span>
+          </div>
+        </a>
+        <div class="search-wrapper" id="searchWrapper">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search apps, games, or gift cards..." autocomplete="off">
+            <button onclick="doSearch()"><i class="fas fa-search"></i></button>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="login.html" class="hdr-btn"><i class="fas fa-user"></i><span>Login</span></a>
+          <button class="mobile-toggle" id="mobToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        </div>
+      </div>
+      <div class="m-search">
+        <input type="text" id="mSearchInput" placeholder="Search apps, games, or gift cards..." autocomplete="off">
+      </div>
+    </div>
+  </header>
+
+  <div class="search-dropdown" id="searchDropdown"></div>
+
+  <nav class="nav-bar" id="navBar">
+    <div class="container">
+      <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+      <a href="index.html#topup-apps" class="nav-link"><i class="fas fa-mobile-screen"></i> Topup Apps</a>
+      <a href="index.html#games" class="nav-link"><i class="fas fa-gamepad"></i> Top Up Games</a>
+      <a href="index.html#giftcards" class="nav-link"><i class="fas fa-gift"></i> Gift Cards</a>
+    </div>
+  </nav>
+
+  <!-- ======== STEPS ======== -->
+  <div class="container">
+    <div class="ck-steps">
+      <div class="ck-step-item done">
+        <div class="ck-step-num"><i class="fas fa-check"></i></div>
+        <span>Select</span>
+      </div>
+      <div class="ck-step-line"></div>
+      <div class="ck-step-item done">
+        <div class="ck-step-num"><i class="fas fa-check"></i></div>
+        <span>Checkout</span>
+      </div>
+      <div class="ck-step-line"></div>
+      <div class="ck-step-item done">
+        <div class="ck-step-num"><i class="fas fa-check"></i></div>
+        <span>Payment</span>
+      </div>
+      <div class="ck-step-line"></div>
+      <div class="ck-step-item done">
+        <div class="ck-step-num"><i class="fas fa-check"></i></div>
+        <span>Confirmed</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== CONFIRMATION ======== -->
+  <div class="cf-wrap">
+
+    <!-- Success -->
+    <div class="cf-success-icon">
+      <i class="fas fa-check"></i>
+    </div>
+    <div class="cf-success-title">Payment Submitted!</div>
+    <div class="cf-success-sub">Your order has been received and is being verified. We'll deliver your top-up shortly.</div>
+
+    <!-- RECEIPT — This is what gets downloaded -->
+    <div class="cf-receipt" id="receiptCard">
+
+      <!-- Watermark layer -->
+      <div class="cf-watermark">
+        <div class="cf-watermark-text main">CartStore Verified</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+        <div class="cf-watermark-text">CartStore</div>
+      </div>
+
+      <!-- Verified stamp -->
+      <div class="cf-stamp">
+        <i class="fas fa-shield-halved"></i>
+        <span>Verified</span>
+      </div>
+
+      <!-- Receipt Header -->
+      <div class="cf-receipt-head">
+        <div class="cf-receipt-brand">
+          <div class="cf-receipt-logo">
+            <img src="images/logo.png" alt="CartStore" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <div class="fallback" style="display:none;"><i class="fas fa-bolt"></i></div>
+          </div>
+          <div class="cf-receipt-sitename">Cart<span>Store</span></div>
+        </div>
+        <div class="cf-receipt-status">
+          <i class="fas fa-clock"></i> Verifying
+        </div>
+      </div>
+
+      <!-- Receipt Body -->
+      <div class="cf-receipt-body">
+
+        <!-- Order ID + Date -->
+        <div class="cf-receipt-order-head">
+          <div>
+            <div class="cf-order-id-label">Order Number</div>
+            <div class="cf-order-id" id="rcptOrderId">#—</div>
+          </div>
+          <div class="cf-order-date">
+            <span id="rcptDate">—</span>
+            <strong id="rcptTime">—</strong>
+          </div>
+        </div>
+
+        <!-- Product Details -->
+        <div class="cf-row-full">
+          <div class="cf-row-full-label">Product Details</div>
+          <div class="cf-row-full-value" id="rcptProduct">—</div>
+        </div>
+
+        <div class="cf-rows">
+          <div class="cf-row">
+            <span class="cf-row-label">Package</span>
+            <span class="cf-row-value" id="rcptPackage">—</span>
+          </div>
+          <div class="cf-row">
+            <span class="cf-row-label">User ID</span>
+            <span class="cf-row-value" id="rcptUserId">—</span>
+          </div>
+          <div class="cf-row">
+            <span class="cf-row-label">Quantity</span>
+            <span class="cf-row-value" id="rcptQty">—</span>
+          </div>
+          <div class="cf-row">
+            <span class="cf-row-label">Unit Price</span>
+            <span class="cf-row-value" id="rcptUnitPrice">—</span>
+          </div>
+        </div>
+
+        <hr class="cf-divider">
+
+        <!-- Payment Details -->
+        <div class="cf-row-full">
+          <div class="cf-row-full-label">Payment Details</div>
+        </div>
+
+        <div class="cf-rows">
+          <div class="cf-row">
+            <span class="cf-row-label">Payment Method</span>
+            <span class="cf-row-value" id="rcptPayMethod">—</span>
+          </div>
+          <div class="cf-row">
+            <span class="cf-row-label">Your Account Number</span>
+            <span class="cf-row-value" id="rcptPayAccount">—</span>
+          </div>
+          <div class="cf-row">
+            <span class="cf-row-label">Transaction ID</span>
+            <span class="cf-row-value highlight" id="rcptTxnId">—</span>
+          </div>
+          <div class="cf-row">
+            <span class="cf-row-label">Sent To</span>
+            <span class="cf-row-value" id="rcptReceiver">—</span>
+          </div>
+        </div>
+
+        <hr class="cf-divider">
+
+        <!-- Billing Details -->
+        <div class="cf-row-full">
+          <div class="cf-row-full-label">Billing Details</div>
+        </div>
+
+        <div class="cf-rows">
+          <div class="cf-row">
+            <span class="cf-row-label">Name</span>
+            <span class="cf-row-value" id="rcptName">—</span>
+          </div>
+          <div class="cf-row">
+            <span class="cf-row-label">Phone</span>
+            <span class="cf-row-value" id="rcptPhone">—</span>
+          </div>
+          <div class="cf-row">
+            <span class="cf-row-label">Email</span>
+            <span class="cf-row-value" id="rcptEmail">—</span>
+          </div>
+        </div>
+
+        <hr class="cf-divider">
+
+        <!-- Total -->
+        <div class="cf-total">
+          <span class="cf-total-label">Total Paid</span>
+          <span class="cf-total-value" id="rcptTotal">৳0</span>
+        </div>
+
+      </div>
+
+      <!-- Receipt Footer -->
+      <div class="cf-receipt-foot">
+        <p>
+          <strong>CartStore.com</strong> — Top Up Instantly, Trusted by Thousands<br>
+          This is an official receipt. The watermark verifies its authenticity.<br>
+          For support: <strong>support@cartstore.com</strong> | WhatsApp: <strong>+880 1558-086520</strong>
+        </p>
+      </div>
+
+    </div>
+    <!-- End Receipt -->
+
+    <!-- Action Buttons -->
+    <div class="cf-actions">
+      <button class="cf-btn cf-btn-primary" id="downloadBtn" onclick="downloadReceipt()">
+        <i class="fas fa-download"></i> Save Receipt
+      </button>
+      <a href="index.html" class="cf-btn cf-btn-secondary">
+        <i class="fas fa-home"></i> Back to Home
+      </a>
+    </div>
+
+    <!-- Saving indicator -->
+    <div class="cf-saving" id="cfSaving">
+      <div class="spinner"></div>
+      Generating receipt image...
+    </div>
+
+    <!-- Note -->
+    <div class="cf-note">
+      <i class="fas fa-info-circle"></i>
+      <div>
+        <strong>Important:</strong> Save this receipt as proof of payment. Your top-up will be delivered within minutes after verification. If you face any issues, contact us on WhatsApp with your Order Number.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======== FOOTER ======== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <div class="f-logo">Cart<span>Store</span></div>
+          <p>Top Up Instantly – Trusted by Thousands.</p>
+          <div class="footer-social">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-whatsapp"></i></a>
+            <a href="#"><i class="fab fa-telegram-plane"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+            <li><a href="index.html#topup-apps"><i class="fas fa-chevron-right"></i> Top-Up Apps</a></li>
+            <li><a href="index.html#games"><i class="fas fa-chevron-right"></i> Games</a></li>
+            <li><a href="index.html#giftcards"><i class="fas fa-chevron-right"></i> Gift Cards</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Terms of Use</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Privacy Policy</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Refund Policy</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="mailto:support@cartstore.com"><i class="fas fa-envelope"></i> support@cartstore.com</a></li>
+            <li><a href="https://wa.me/8801558086520"><i class="fab fa-whatsapp"></i> +880 1558-086520</a></li>
+            <li><a href="#"><i class="fab fa-facebook"></i> Facebook Page</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-pay">
+        <div class="fp-item"><i class="fas fa-wallet"></i> bKash</div>
+        <div class="fp-item"><i class="fas fa-wallet"></i> Nagad</div>
+        <div class="fp-item"><i class="fas fa-wallet"></i> Rocket</div>
+        <div class="fp-item"><i class="fas fa-wallet"></i> Upay</div>
+      </div>
+      <div class="footer-bottom">&copy; 2025 CartStore.com — All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- ======== WHATSAPP ======== -->
+  <div class="wa-float">
+    <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-chevron-up"></i></button>
+    <a href="https://wa.me/8801558086520" target="_blank" class="wa-btn"><i class="fab fa-whatsapp"></i></a>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- ======== JAVASCRIPT ======== -->
+  <script>
+    /* =============================================
+       PAYMENT CONFIG (for receiver account display)
+       ============================================= */
+    const paymentConfig = {
+      bkash: { name: 'bKash', accountNumber: '015580865206' },
+      nagad: { name: 'Nagad', accountNumber: '015580865206' },
+      rocket: { name: 'Rocket', accountNumber: '015580865206' },
+      upay: { name: 'Upay', accountNumber: '015580865206' }
+    };
+
+    /* =============================================
+       LOAD ORDER DATA
+       ============================================= */
+    let orderData = null;
+
+    function loadOrder() {
+      const stored = sessionStorage.getItem('cartStoreOrder');
+      if (!stored) {
+        window.location.href = 'index.html';
+        return;
+      }
+      orderData = JSON.parse(stored);
+      renderReceipt();
+    }
+
+    /* =============================================
+       RENDER RECEIPT
+       ============================================= */
+    function renderReceipt() {
+      const d = orderData;
+      const now = new Date(d.verifiedAt || d.timestamp || Date.now());
+
+      // Date + Time
+      const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+      document.getElementById('rcptOrderId').textContent = '#' + (d.orderId || '—');
+      document.getElementById('rcptDate').textContent = dateStr;
+      document.getElementById('rcptTime').textContent = timeStr;
+
+      // Product
+      document.getElementById('rcptProduct').textContent = d.product + ' — ' + d.package;
+      document.getElementById('rcptPackage').textContent = d.package;
+      document.getElementById('rcptUserId').textContent = d.userId;
+      document.getElementById('rcptQty').textContent = '×' + d.quantity;
+      document.getElementById('rcptUnitPrice').textContent = '৳' + d.unitPrice.toLocaleString();
+
+      // Payment
+      const payConfig = paymentConfig[d.paymentMethod] || {};
+      document.getElementById('rcptPayMethod').textContent = payConfig.name || d.paymentMethod || '—';
+      document.getElementById('rcptPayAccount').textContent = d.paymentAccount || '—';
+      document.getElementById('rcptTxnId').textContent = d.transactionId || '—';
+      document.getElementById('rcptReceiver').textContent = payConfig.accountNumber || '—';
+
+      // Billing
+      document.getElementById('rcptName').textContent = d.billingName || '—';
+      document.getElementById('rcptPhone').textContent = d.billingPhone || '—';
+      document.getElementById('rcptEmail').textContent = d.billingEmail || '—';
+
+      // Total
+      document.getElementById('rcptTotal').textContent = '৳' + d.totalPrice.toLocaleString();
+
+      // Page title
+      document.title = `Order #${d.orderId} – CartStore.com`;
+    }
+
+    /* =============================================
+       DOWNLOAD RECEIPT AS IMAGE
+       — Uses html2canvas
+       — Watermark is baked into the image
+       ============================================= */
+    async function downloadReceipt() {
+      const btn = document.getElementById('downloadBtn');
+      const savingEl = document.getElementById('cfSaving');
+
+      btn.style.display = 'none';
+      savingEl.classList.add('show');
+
+      try {
+        const receiptEl = document.getElementById('receiptCard');
+
+        const canvas = await html2canvas(receiptEl, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: '#ffffff',
+          logging: false
+        });
+
+        // Convert to image and download
+        const link = document.createElement('a');
+        const orderId = orderData?.orderId || 'receipt';
+        link.download = `CartStore_Receipt_${orderId}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        toast('Receipt saved to your device!', 'success');
+      } catch (err) {
+        console.error('Download error:', err);
+        toast('Failed to generate receipt image. Please take a screenshot.', 'error');
+      }
+
+      savingEl.classList.remove('show');
+      btn.style.display = 'flex';
+    }
+
+    /* =============================================
+       SEARCH
+       ============================================= */
+    const sInput = document.getElementById('searchInput');
+    const mInput = document.getElementById('mSearchInput');
+    const sDrop = document.getElementById('searchDropdown');
+
+    function runSearch(query) {
+      const q = query.trim().toLowerCase();
+      if (q.length < 2) { sDrop.classList.remove('open'); return; }
+      sDrop.innerHTML = '<div class="search-empty"><a href="index.html" style="color:var(--primary);">Go to homepage to search</a></div>';
+      sDrop.classList.add('open');
+      if (window.innerWidth > 768) {
+        const wrapper = document.getElementById('searchWrapper');
+        const rect = wrapper.getBoundingClientRect();
+        sDrop.style.position = 'absolute';
+        sDrop.style.top = (rect.bottom + 6) + 'px';
+        sDrop.style.left = rect.left + 'px';
+        sDrop.style.width = rect.width + 'px';
+      }
+    }
+
+    sInput.addEventListener('input', function() { runSearch(this.value); });
+    mInput.addEventListener('input', function() {
+      runSearch(this.value);
+      if (this.value.trim().length >= 2) {
+        const rect = this.getBoundingClientRect();
+        sDrop.style.position = 'fixed';
+        sDrop.style.top = (rect.bottom + 6) + 'px';
+        sDrop.style.left = '12px';
+        sDrop.style.right = '12px';
+        sDrop.style.width = 'auto';
+      }
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.search-wrapper') && !e.target.closest('.m-search') && !e.target.closest('.search-dropdown')) {
+        sDrop.classList.remove('open');
+      }
+    });
+
+    function doSearch() { runSearch(sInput.value); sInput.focus(); }
+
+    /* =============================================
+       MOBILE MENU
+       ============================================= */
+    const mobToggle = document.getElementById('mobToggle');
+    const navBar = document.getElementById('navBar');
+
+    mobToggle.addEventListener('click', () => {
+      navBar.classList.toggle('open');
+      const ic = mobToggle.querySelector('i');
+      ic.className = navBar.classList.contains('open') ? 'fas fa-times' : 'fas fa-bars';
+    });
+
+    document.querySelectorAll('.nav-link').forEach(l =>
+      l.addEventListener('click', () => {
+        navBar.classList.remove('open');
+        mobToggle.querySelector('i').className = 'fas fa-bars';
+      })
+    );
+
+    /* =============================================
+       SCROLL TOP
+       ============================================= */
+    window.addEventListener('scroll', () => {
+      document.getElementById('scrollTop').classList.toggle('show', window.scrollY > 400);
+    });
+
+    /* =============================================
+       TOAST
+       ============================================= */
+    function toast(msg, type = '') {
+      const w = document.getElementById('toastWrap');
+      const t = document.createElement('div');
+      t.className = 'toast ' + type;
+      t.innerHTML = `<i class="fas ${type==='error'?'fa-exclamation-circle':type==='success'?'fa-check-circle':'fa-info-circle'}"></i> ${msg}`;
+      w.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translateX(100%)';
+        t.style.transition = 'all 0.3s';
+        setTimeout(() => t.remove(), 300);
+      }, 3000);
+    }
+
+    /* =============================================
+       INIT
+       ============================================= */
+    document.addEventListener('DOMContentLoaded', loadOrder);
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product – CartStore.com</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='20' width='100' height='100' fill='%232563EB'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>C</text></svg>">
+  <style>
+    /* ============================================
+       PRODUCT PAGE STYLES
+       ============================================ */
+
+    .pd-wrap {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 24px;
+      padding: 32px 0 48px;
+      align-items: start;
+    }
+
+    /* --- Left Column --- */
+    .pd-left { display: flex; flex-direction: column; gap: 24px; }
+
+    /* Product Hero Card */
+    .pd-hero {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .pd-hero-top {
+      display: flex;
+      gap: 24px;
+      padding: 24px;
+    }
+
+    .pd-hero-img {
+      width: 180px;
+      height: 180px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--gray-100);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pd-hero-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pd-hero-img .pd-img-fallback {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      gap: 8px;
+    }
+
+    .pd-hero-img .pd-img-fallback i { font-size: 3rem; }
+    .pd-hero-img .pd-img-fallback span { font-size: 0.75rem; font-weight: 600; }
+
+    .pd-hero-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .pd-hero-info .pd-cat {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .pd-hero-info h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--gray-900);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .pd-hero-info .pd-desc {
+      font-size: 0.85rem;
+      color: var(--gray-500);
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .pd-hero-info .pd-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pd-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .pd-badge.green { background: #D1FAE5; color: #065F46; }
+    .pd-badge.blue { background: #DBEAFE; color: #1E40AF; }
+    .pd-badge.yellow { background: #FEF3C7; color: #92400E; }
+
+    /* How to Recharge */
+    .pd-section {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .pd-section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pd-section-title i {
+      color: var(--primary);
+      font-size: 0.9rem;
+    }
+
+    .pd-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .pd-step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .pd-step-num {
+      width: 32px;
+      height: 32px;
+      background: var(--primary);
+      color: var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .pd-step-text {
+      flex: 1;
+    }
+
+    .pd-step-text strong {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .pd-step-text span {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      line-height: 1.5;
+    }
+
+    /* Video */
+    .pd-video {
+      border-radius: var(--radius);
+      overflow: hidden;
+      aspect-ratio: 16/9;
+      background: var(--gray-900);
+      position: relative;
+    }
+
+    .pd-video iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .pd-video-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray-400);
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .pd-video-placeholder i { font-size: 3rem; color: var(--danger); }
+    .pd-video-placeholder span { font-size: 0.85rem; font-weight: 500; }
+
+    /* Related Products */
+    .pd-related-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    /* --- Right Column (Order Sidebar) — NO STICKY --- */
+    .pd-right {
+      /* Removed position:sticky as requested */
+    }
+
+    .pd-order {
+      background: var(--white);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .pd-order-head {
+      background: var(--primary);
+      color: var(--white);
+      padding: 16px 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pd-order-body { padding: 20px; }
+
+    .pd-field {
+      margin-bottom: 16px;
+    }
+
+    .pd-field label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gray-700);
+      margin-bottom: 6px;
+    }
+
+    .pd-field label i {
+      color: var(--primary);
+      font-size: 0.7rem;
+    }
+
+    .pd-field label .req {
+      color: var(--danger);
+      font-size: 0.75rem;
+    }
+
+    .pd-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 0.88rem;
+      color: var(--gray-800);
+      background: var(--gray-50);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .pd-input:focus {
+      border-color: var(--primary);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    }
+
+    .pd-input::placeholder { color: var(--gray-400); }
+
+    .pd-select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 0.88rem;
+      color: var(--gray-800);
+      background: var(--gray-50);
+      transition: border-color 0.2s, background 0.2s;
+      appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236B7280' viewBox='0 0 16 16'%3E%3Cpath d='M4.646 5.646a.5.5 0 0 1 .708 0L8 8.293l2.646-2.647a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+
+    .pd-select:focus {
+      border-color: var(--primary);
+      background-color: var(--white);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+    }
+
+    /* Qty */
+    .pd-qty-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      overflow: hidden;
+      width: fit-content;
+    }
+
+    .pd-qty-btn {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gray-600);
+      background: var(--gray-50);
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .pd-qty-btn:hover { background: var(--primary-lighter); color: var(--primary); }
+
+    .pd-qty-val {
+      width: 50px;
+      height: 42px;
+      text-align: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      border-left: 2px solid var(--gray-200);
+      border-right: 2px solid var(--gray-200);
+    }
+
+    /* Price Display */
+    .pd-price-box {
+      background: var(--primary-lighter);
+      border: 1px solid var(--primary-light);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .pd-price-box .pp-label {
+      font-size: 0.75rem;
+      color: var(--gray-500);
+      margin-bottom: 2px;
+    }
+
+    .pd-price-box .pp-amount {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .pd-price-box .pp-amount small {
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .pd-price-box .pp-save {
+      font-size: 0.72rem;
+      color: var(--success);
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* Submit */
+    .pd-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: var(--white);
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: var(--radius);
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .pd-submit:hover { background: var(--primary-dark); }
+
+    .pd-submit:active { transform: scale(0.98); }
+
+    .pd-secure {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: var(--gray-400);
+    }
+
+    .pd-secure i { color: var(--success); }
+
+    /* Package cards */
+    .pd-pkgs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pd-pkg {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .pd-pkg:hover { border-color: var(--primary-light); background: var(--primary-lighter); }
+
+    .pd-pkg.selected {
+      border-color: var(--primary);
+      background: var(--primary-lighter);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .pd-pkg-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pd-pkg-radio {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--gray-300);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.2s;
+    }
+
+    .pd-pkg.selected .pd-pkg-radio {
+      border-color: var(--primary);
+    }
+
+    .pd-pkg.selected .pd-pkg-radio::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      background: var(--primary);
+      border-radius: 50%;
+    }
+
+    .pd-pkg-name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gray-800);
+    }
+
+    .pd-pkg-price {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* --- Breadcrumb --- */
+    .pd-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 0 0;
+      font-size: 0.78rem;
+      color: var(--gray-400);
+      flex-wrap: wrap;
+    }
+
+    .pd-breadcrumb a {
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+
+    .pd-breadcrumb a:hover { color: var(--primary); }
+
+    .pd-breadcrumb .sep { font-size: 0.6rem; }
+
+    .pd-breadcrumb .current { color: var(--gray-700); font-weight: 600; }
+
+    /* --- Sending indicator --- */
+    .pd-sending {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      background: var(--primary-lighter);
+      color: var(--primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+    }
+
+    .pd-sending.show { display: flex; }
+
+    .pd-sending .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--primary-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ============================================
+       MOBILE ORDER
+       ============================================ */
+
+    @media (max-width: 768px) {
+      .pd-wrap {
+        grid-template-columns: 1fr;
+        gap: 0;
+        padding: 16px 0 32px;
+      }
+
+      .pd-left {
+        order: 2;
+        gap: 16px;
+      }
+
+      .pd-right {
+        order: 1;
+        margin-bottom: 16px;
+      }
+
+      .pd-hero-top {
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+      }
+
+      .pd-hero-img {
+        width: 100%;
+        height: 200px;
+      }
+
+      .pd-related-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .pd-section {
+        padding: 16px;
+      }
+
+      .pd-hero-info h1 {
+        font-size: 1.2rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .pd-related-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .pd-hero-info h1 {
+        font-size: 1.05rem;
+      }
+
+      .pd-order-body {
+        padding: 16px;
+      }
+
+      .pd-pkg {
+        padding: 10px 12px;
+      }
+
+      .pd-pkg-name {
+        font-size: 0.78rem;
+      }
+
+      .pd-pkg-price {
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======== HEADER ======== -->
+  <header class="header">
+    <div class="container">
+      <div class="header-top">
+        <a href="index.html" class="logo">
+          <img src="images/logo.png" alt="CartStore" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="logo-fallback" style="display:none;">
+            <div class="logo-icon-box"><i class="fas fa-bolt"></i></div>
+            Cart<span>Store</span>
+          </div>
+        </a>
+        <div class="search-wrapper" id="searchWrapper">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search apps, games, or gift cards..." autocomplete="off">
+            <button onclick="doSearch()"><i class="fas fa-search"></i></button>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="#" class="hdr-btn"><i class="fas fa-truck"></i><span>Track</span></a>
+          <a href="login.html" class="hdr-btn"><i class="fas fa-user"></i><span>Login</span></a>
+          <button class="mobile-toggle" id="mobToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        </div>
+      </div>
+      <div class="m-search">
+        <input type="text" id="mSearchInput" placeholder="Search apps, games, or gift cards..." autocomplete="off">
+      </div>
+    </div>
+  </header>
+
+  <!-- Search Dropdown -->
+  <div class="search-dropdown" id="searchDropdown"></div>
+
+  <!-- ======== NAV ======== -->
+  <nav class="nav-bar" id="navBar">
+    <div class="container">
+      <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+      <a href="index.html#topup-apps" class="nav-link"><i class="fas fa-mobile-screen"></i> Topup Apps</a>
+      <a href="index.html#games" class="nav-link"><i class="fas fa-gamepad"></i> Top Up Games</a>
+      <a href="index.html#giftcards" class="nav-link"><i class="fas fa-gift"></i> Gift Cards</a>
+    </div>
+  </nav>
+
+  <!-- ======== BREADCRUMB ======== -->
+  <div class="container">
+    <div class="pd-breadcrumb" id="breadcrumb">
+      <a href="index.html">Home</a>
+      <span class="sep"><i class="fas fa-chevron-right"></i></span>
+      <a href="index.html" id="bcCat">Top-Up Apps</a>
+      <span class="sep"><i class="fas fa-chevron-right"></i></span>
+      <span class="current" id="bcName">Product</span>
+    </div>
+  </div>
+
+  <!-- ======== PRODUCT PAGE ======== -->
+  <div class="container">
+    <div class="pd-wrap">
+
+      <!-- ===== LEFT COLUMN ===== -->
+      <div class="pd-left">
+
+        <!-- Product Hero -->
+        <div class="pd-hero" id="pdHero">
+          <div class="pd-hero-top">
+            <div class="pd-hero-img" id="pdImage"></div>
+            <div class="pd-hero-info">
+              <div class="pd-cat" id="pdCat">Top-Up Apps</div>
+              <h1 id="pdTitle">Product Name</h1>
+              <p class="pd-desc" id="pdDesc">Instant top-up delivered to your account within seconds. Secure payment, 24/7 support.</p>
+              <div class="pd-badges">
+                <span class="pd-badge green"><i class="fas fa-bolt"></i> Instant Delivery</span>
+                <span class="pd-badge blue"><i class="fas fa-shield-halved"></i> Secure Payment</span>
+                <span class="pd-badge yellow"><i class="fas fa-headset"></i> 24/7 Support</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- How to Recharge -->
+        <div class="pd-section" id="pdHowSection">
+          <div class="pd-section-title"><i class="fas fa-list-ol"></i> How to Recharge</div>
+          <div class="pd-steps" id="pdSteps">
+            <div class="pd-step">
+              <div class="pd-step-num">1</div>
+              <div class="pd-step-text">
+                <strong>Enter Your User ID</strong>
+                <span>Open the app, go to your profile and copy your User ID. Paste it in the ID field on the right.</span>
+              </div>
+            </div>
+            <div class="pd-step">
+              <div class="pd-step-num">2</div>
+              <div class="pd-step-text">
+                <strong>Select a Package</strong>
+                <span>Choose the amount of diamonds, coins, or credits you want to top up.</span>
+              </div>
+            </div>
+            <div class="pd-step">
+              <div class="pd-step-num">3</div>
+              <div class="pd-step-text">
+                <strong>Complete Payment</strong>
+                <span>Choose your payment method (bKash, Nagad, Rocket, etc.) and confirm the order.</span>
+              </div>
+            </div>
+            <div class="pd-step">
+              <div class="pd-step-num">4</div>
+              <div class="pd-step-text">
+                <strong>Receive Instantly</strong>
+                <span>After payment verification, your top-up will be delivered within seconds to your account.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- YouTube Video -->
+        <div class="pd-section" id="pdVideoSection">
+          <div class="pd-section-title"><i class="fab fa-youtube" style="color:#DC2626;"></i> How to Recharge – Video Guide</div>
+          <div class="pd-video" id="pdVideo"></div>
+        </div>
+
+        <!-- Related Products -->
+        <div class="pd-section" id="pdRelatedSection">
+          <div class="pd-section-title"><i class="fas fa-th-large"></i> Related Products</div>
+          <div class="pd-related-grid" id="pdRelated"></div>
+        </div>
+
+      </div>
+
+      <!-- ===== RIGHT COLUMN (Order Sidebar) ===== -->
+      <div class="pd-right">
+        <div class="pd-order">
+          <div class="pd-order-head">
+            <i class="fas fa-shopping-cart"></i> Place Your Order
+          </div>
+          <div class="pd-order-body">
+
+            <!-- User ID — Dynamic label per product -->
+            <div class="pd-field">
+              <label id="pdIdLabel">
+                <i class="fas fa-user"></i>
+                <span id="pdIdLabelText">Enter User ID</span>
+                <span class="req">*</span>
+              </label>
+              <input type="text" class="pd-input" id="pdUserId" placeholder="Enter your ID">
+              <div style="font-size:0.7rem;color:var(--gray-400);margin-top:4px;" id="pdIdHint">Enter the ID associated with your account</div>
+            </div>
+
+            <!-- Package Selection -->
+            <div class="pd-field">
+              <label><i class="fas fa-box"></i> Select Package <span class="req">*</span></label>
+              <div class="pd-pkgs" id="pdPackages"></div>
+            </div>
+
+            <!-- Quantity -->
+            <div class="pd-field">
+              <label><i class="fas fa-sort-numeric-up"></i> Quantity</label>
+              <div class="pd-qty-wrap">
+                <button class="pd-qty-btn" onclick="changeQty(-1)">−</button>
+                <input type="text" class="pd-qty-val" id="pdQty" value="1" readonly>
+                <button class="pd-qty-btn" onclick="changeQty(1)">+</button>
+              </div>
+            </div>
+
+            <!-- Price -->
+            <div class="pd-price-box">
+              <div class="pp-label">Total Price</div>
+              <div class="pp-amount">৳<span id="pdTotalPrice">0</span> <small>BDT</small></div>
+            </div>
+
+            <!-- Sending indicator -->
+            <div class="pd-sending" id="pdSending">
+              <div class="spinner"></div>
+              Processing order...
+            </div>
+
+            <!-- Submit -->
+            <button class="pd-submit" id="pdSubmitBtn" onclick="proceedCheckout()">
+              <i class="fas fa-bolt"></i> Proceed to Checkout
+            </button>
+
+            <div class="pd-secure">
+              <i class="fas fa-lock"></i> Secure & Encrypted Payment
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======== FOOTER ======== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <div class="f-logo">Cart<span>Store</span></div>
+          <p>Top Up Instantly – Trusted by Thousands. Your one-stop shop for digital top-ups, game credits, and gift cards.</p>
+          <div class="footer-social">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-whatsapp"></i></a>
+            <a href="#"><i class="fab fa-telegram-plane"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+            <li><a href="index.html#topup-apps"><i class="fas fa-chevron-right"></i> Top-Up Apps</a></li>
+            <li><a href="index.html#games"><i class="fas fa-chevron-right"></i> Games</a></li>
+            <li><a href="index.html#giftcards"><i class="fas fa-chevron-right"></i> Gift Cards</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Track Order</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Terms of Use</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Privacy Policy</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Refund Policy</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="mailto:support@cartstore.com"><i class="fas fa-envelope"></i> support@cartstore.com</a></li>
+            <li><a href="https://wa.me/8801558086520"><i class="fab fa-whatsapp"></i> +880 1558-086520</a></li>
+            <li><a href="#"><i class="fab fa-facebook"></i> Facebook Page</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-pay">
+        <div class="fp-item"><i class="fab fa-cc-visa"></i> Visa</div>
+        <div class="fp-item"><i class="fab fa-cc-mastercard"></i> Master</div>
+        <div class="fp-item"><i class="fab fa-cc-paypal"></i> PayPal</div>
+        <div class="fp-item"><i class="fas fa-wallet"></i> bKash</div>
+        <div class="fp-item"><i class="fas fa-wallet"></i> Nagad</div>
+        <div class="fp-item"><i class="fas fa-wallet"></i> Rocket</div>
+        <div class="fp-item"><i class="fab fa-bitcoin"></i> USDT</div>
+      </div>
+      <div class="footer-bottom">&copy; 2025 CartStore.com — All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- ======== WHATSAPP ======== -->
+  <div class="wa-float">
+    <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-chevron-up"></i></button>
+    <a href="https://wa.me/8801558086520" target="_blank" class="wa-btn"><i class="fab fa-whatsapp"></i></a>
+  </div>
+
+  <!-- ======== TOAST ======== -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- ======== JAVASCRIPT ======== -->
+  <script>
+    /* =============================================
+       GOOGLE SHEETS CONFIG
+       — Replace with your Google Apps Script URL
+       — Follow setup instructions below
+       =============================================
+
+       HOW TO SETUP GOOGLE SHEETS:
+       ───────────────────────────
+       1. Create a new Google Sheet
+       2. Add these column headers in Row 1:
+          A: Timestamp | B: OrderID | C: Product | D: Package | E: UserID | F: Quantity | G: UnitPrice | H: TotalPrice | I: Currency | J: Category | K: Status
+       3. Go to Extensions → Apps Script
+       4. Delete all code, paste this:
+
+          function doPost(e) {
+            var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+            var data = JSON.parse(e.postData.contents);
+            sheet.appendRow([
+              data.timestamp,
+              data.orderId,
+              data.product,
+              data.package,
+              data.userId,
+              data.quantity,
+              data.unitPrice,
+              data.totalPrice,
+              data.currency,
+              data.category,
+              data.status
+            ]);
+            return ContentService.createTextOutput(
+              JSON.stringify({result: 'success'})
+            ).setMimeType(ContentService.MimeType.JSON);
+          }
+
+          function doGet(e) {
+            return ContentService.createTextOutput('CartStore API Active');
+          }
+
+       5. Click Deploy → New Deployment
+       6. Type: Web app
+       7. Execute as: Me
+       8. Who has access: Anyone
+       9. Click Deploy, copy the URL
+       10. Paste the URL below ↓
+
+    */
+    const GOOGLE_SHEET_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+
+    /* =============================================
+       PRODUCT DATA
+       ============================================= */
+    const topUpApps = [
+      { name:"Bigo Live", id:"bigo-live", img:"images/products/bigo-live.png", icon:"fa-video", color:"#E11D48", bg:"#FFF1F2", tag:"hot", currency:"Diamonds", idLabel:"BIGO ID", idPlaceholder:"Enter your BIGO ID", idHint:"Open BIGO → Profile → Copy your BIGO ID", packages:[{l:"100 Diamonds",p:110},{l:"500 Diamonds",p:520},{l:"1000 Diamonds",p:1020},{l:"5000 Diamonds",p:5000},{l:"10000 Diamonds",p:9800}], videoId:"", desc:"Recharge BIGO Live diamonds instantly. Enter your BIGO ID and select the diamond package you need. Delivered within seconds after payment confirmation." },
+      { name:"Tango", id:"tango", img:"images/products/tango.png", icon:"fa-comments", color:"#F97316", bg:"#FFF7ED", tag:"hot", currency:"Coins", idLabel:"Tango ID", idPlaceholder:"Enter your Tango ID", idHint:"Open Tango → Profile → Copy your Tango ID", packages:[{l:"100 Coins",p:90},{l:"500 Coins",p:430},{l:"1000 Coins",p:840},{l:"5000 Coins",p:4100}], videoId:"", desc:"Top up Tango coins instantly. Enter your Tango ID and choose the coin package. Fast delivery, secure payment." },
+      { name:"Mango Live", id:"mango-live", img:"images/products/mango-live.png", icon:"fa-mobile-screen", color:"#F59E0B", bg:"#FFFBEB", tag:"", currency:"Diamonds", idLabel:"Mango Live ID", idPlaceholder:"Enter your Mango Live ID", idHint:"Open Mango Live → Profile → Copy your ID", packages:[{l:"100 Diamonds",p:95},{l:"500 Diamonds",p:460},{l:"1000 Diamonds",p:900},{l:"5000 Diamonds",p:4400}], videoId:"", desc:"Recharge Mango Live diamonds instantly. Select your package and enter your Mango ID for instant delivery." },
+      { name:"IMO Diamond", id:"imo", img:"images/products/imo.png", icon:"fa-message", color:"#2563EB", bg:"#EFF6FF", tag:"", currency:"Diamonds", idLabel:"IMO ID", idPlaceholder:"Enter your IMO ID", idHint:"Open IMO → Settings → Copy your IMO ID", packages:[{l:"100 Diamonds",p:85},{l:"500 Diamonds",p:410},{l:"1000 Diamonds",p:800},{l:"5000 Diamonds",p:3900}], videoId:"", desc:"Top up IMO diamonds instantly. Enter your IMO ID and select the package. Instant delivery after payment." },
+      { name:"Telegram Stars", id:"telegram", img:"images/products/telegram.png", icon:"fa-telegram", it:"fab", color:"#0EA5E9", bg:"#F0F9FF", tag:"new", currency:"Stars", idLabel:"Telegram Username", idPlaceholder:"Enter your @username", idHint:"Your Telegram username (e.g., @myname)", packages:[{l:"50 Stars",p:55},{l:"100 Stars",p:105},{l:"500 Stars",p:500},{l:"1000 Stars",p:980}], videoId:"", desc:"Buy Telegram Stars instantly. Enter your Telegram username and choose the star package you need." },
+      { name:"TikTok", id:"tiktok", img:"images/products/tiktok.png", icon:"fa-tiktok", it:"fab", color:"#111", bg:"#F9FAFB", tag:"hot", currency:"Coins", idLabel:"TikTok UID", idPlaceholder:"Enter your TikTok UID", idHint:"Open TikTok → Settings → Copy your UID number", packages:[{l:"100 Coins",p:100},{l:"500 Coins",p:490},{l:"1000 Coins",p:960},{l:"5000 Coins",p:4700}], videoId:"", desc:"Recharge TikTok coins instantly. Enter your TikTok UID and select the coin package. Fast delivery guaranteed." },
+      { name:"Likee", id:"likee", img:"images/products/likee.png", icon:"fa-thumbs-up", color:"#22C55E", bg:"#F0FDF4", tag:"", currency:"Diamonds", idLabel:"Likee ID", idPlaceholder:"Enter your Likee ID", idHint:"Open Likee → Profile → Copy your Likee ID", packages:[{l:"100 Diamonds",p:90},{l:"500 Diamonds",p:440},{l:"1000 Diamonds",p:860},{l:"5000 Diamonds",p:4200}], videoId:"", desc:"Top up Likee diamonds instantly. Enter your Likee ID and choose the diamond package you want." },
+      { name:"Chamet", id:"chamet", img:"images/products/chamet.png", icon:"fa-video", color:"#A855F7", bg:"#FAF5FF", tag:"", currency:"Coins", idLabel:"Chamet ID", idPlaceholder:"Enter your Chamet ID", idHint:"Open Chamet → Profile → Copy your Chamet ID", packages:[{l:"100 Coins",p:95},{l:"500 Coins",p:460},{l:"1000 Coins",p:900},{l:"5000 Coins",p:4400}], videoId:"", desc:"Recharge Chamet coins instantly. Enter your Chamet ID, select package, and complete payment." },
+      { name:"Poppo Live", id:"poppo-live", img:"images/products/poppo-live.png", icon:"fa-face-smile", color:"#EC4899", bg:"#FDF2F8", tag:"new", currency:"Coins", idLabel:"Poppo ID", idPlaceholder:"Enter your Poppo Live ID", idHint:"Open Poppo → Profile → Copy your Poppo ID", packages:[{l:"100 Coins",p:90},{l:"500 Coins",p:440},{l:"1000 Coins",p:860},{l:"5000 Coins",p:4200}], videoId:"", desc:"Top up Poppo Live coins instantly. Enter your Poppo ID, choose a package and pay securely." },
+      { name:"Mico Live", id:"mico-live", img:"images/products/mico-live.png", icon:"fa-microphone", color:"#6366F1", bg:"#EEF2FF", tag:"", currency:"Coins", idLabel:"Mico ID", idPlaceholder:"Enter your Mico ID", idHint:"Open Mico → Profile → Copy your Mico ID", packages:[{l:"100 Coins",p:85},{l:"500 Coins",p:410},{l:"1000 Coins",p:800},{l:"5000 Coins",p:3900}], videoId:"", desc:"Recharge Mico Live coins instantly. Fast delivery, secure payment, 24/7 support." },
+      { name:"Yalla Live Gold", id:"yalla-live", img:"images/products/yalla-live.png", icon:"fa-users", color:"#D97706", bg:"#FFFBEB", tag:"", currency:"Gold", idLabel:"Yalla ID", idPlaceholder:"Enter your Yalla Live ID", idHint:"Open Yalla → Profile → Copy your Yalla ID", packages:[{l:"100 Gold",p:95},{l:"500 Gold",p:460},{l:"1000 Gold",p:900},{l:"5000 Gold",p:4400}], videoId:"", desc:"Top up Yalla Live Gold instantly. Enter your Yalla ID and select the gold package." },
+      { name:"Lita Coin", id:"lita-coin", img:"images/products/lita-coin.png", icon:"fa-coins", color:"#059669", bg:"#ECFDF5", tag:"", currency:"Coins", idLabel:"Lita ID", idPlaceholder:"Enter your Lita ID", idHint:"Open Lita → Profile → Copy your Lita ID", packages:[{l:"100 Coins",p:80},{l:"500 Coins",p:390},{l:"1000 Coins",p:760},{l:"5000 Coins",p:3700}], videoId:"", desc:"Recharge Lita coins instantly. Fast and secure top-up with instant delivery." },
+      { name:"Mango Live Diamonds", id:"mango-diamonds", img:"images/products/mango-live.png", icon:"fa-gem", color:"#F43F5E", bg:"#FFF1F2", tag:"", currency:"Diamonds", idLabel:"Mango Live ID", idPlaceholder:"Enter your Mango Live ID", idHint:"Open Mango Live → Profile → Copy your ID", packages:[{l:"100 Diamonds",p:95},{l:"500 Diamonds",p:460},{l:"1000 Diamonds",p:900},{l:"5000 Diamonds",p:4400}], videoId:"", desc:"Recharge Mango Live diamonds. Enter your ID and select the diamond package." },
+      { name:"Migo Live", id:"migo-live", img:"images/products/migo-live.png", icon:"fa-broadcast-tower", color:"#7C3AED", bg:"#F5F3FF", tag:"", currency:"Coins", idLabel:"Migo ID", idPlaceholder:"Enter your Migo Live ID", idHint:"Open Migo → Profile → Copy your Migo ID", packages:[{l:"100 Coins",p:85},{l:"500 Coins",p:410},{l:"1000 Coins",p:800},{l:"5000 Coins",p:3900}], videoId:"", desc:"Top up Migo Live coins instantly. Fast delivery, secure payment." },
+      { name:"Hapi Coin", id:"hapi-coin", img:"images/products/hapi-coin.png", icon:"fa-coins", color:"#EA580C", bg:"#FFF7ED", tag:"", currency:"Coins", idLabel:"Hapi ID", idPlaceholder:"Enter your Hapi ID", idHint:"Open Hapi → Profile → Copy your Hapi ID", packages:[{l:"100 Coins",p:80},{l:"500 Coins",p:390},{l:"1000 Coins",p:760},{l:"5000 Coins",p:3700}], videoId:"", desc:"Recharge Hapi coins instantly. Enter your Hapi ID and choose a package." },
+      { name:"TikTok China (Douyin)", id:"douyin", img:"images/products/douyin.png", icon:"fa-music", color:"#111", bg:"#F9FAFB", tag:"new", currency:"Diamonds", idLabel:"Douyin UID", idPlaceholder:"Enter your Douyin UID", idHint:"Open Douyin → Settings → Copy your UID number", packages:[{l:"100 Diamonds",p:110},{l:"500 Diamonds",p:530},{l:"1000 Diamonds",p:1040},{l:"5000 Diamonds",p:5100}], videoId:"", desc:"Recharge Douyin (TikTok China) diamonds instantly. Enter your Douyin UID and select a package." }
+    ];
+
+    const games = [
+      { name:"PUBG Mobile UC", id:"pubg", img:"images/products/pubg.png", icon:"fa-crosshairs", color:"#D97706", bg:"#FFFBEB", tag:"hot", priceFrom:"৳120", currency:"UC", idLabel:"PUBG Mobile ID", idPlaceholder:"Enter your PUBG Mobile ID", idHint:"Open PUBG → Profile → Copy your ID number (e.g., 5123456789)", packages:[{l:"60 UC",p:120},{l:"325 UC",p:600},{l:"660 UC",p:1150},{l:"1800 UC",p:3000},{l:"3850 UC",p:6200}], videoId:"", desc:"Top up PUBG Mobile UC instantly. Enter your Player ID and select the UC package. Global server supported." },
+      { name:"PUBG Lite Coins", id:"pubg-lite", img:"images/products/pubg-lite.png", icon:"fa-crosshairs", color:"#92400E", bg:"#FFFBEB", tag:"", priceFrom:"৳80", currency:"Coins", idLabel:"PUBG Lite ID", idPlaceholder:"Enter your PUBG Lite ID", idHint:"Open PUBG Lite → Profile → Copy your ID", packages:[{l:"60 Coins",p:80},{l:"325 Coins",p:400},{l:"660 Coins",p:780}], videoId:"", desc:"Recharge PUBG Lite coins. Enter your Player ID and select the package." },
+      { name:"New State Mobile NC", id:"new-state", img:"images/products/new-state.png", icon:"fa-car", color:"#4338CA", bg:"#EEF2FF", tag:"new", priceFrom:"৳130", currency:"NC", idLabel:"New State Mobile ID", idPlaceholder:"Enter your New State ID", idHint:"Open New State → Profile → Copy your ID", packages:[{l:"100 NC",p:130},{l:"500 NC",p:620},{l:"1000 NC",p:1200}], videoId:"", desc:"Top up New State Mobile NC instantly. Fast delivery after payment." },
+      { name:"Mobile Legends", id:"mobile-legends", img:"images/products/mobile-legends.png", icon:"fa-shield-halved", color:"#2563EB", bg:"#EFF6FF", tag:"hot", priceFrom:"৳50", currency:"Diamonds", idLabel:"MLBB Game ID + Server ID", idPlaceholder:"Enter Game ID and Server ID (e.g., 12345(1234))", idHint:"Open MLBB → Profile → Copy your Game ID and Server ID", packages:[{l:"50 Diamonds",p:50},{l:"100 Diamonds",p:95},{l:"500 Diamonds",p:460},{l:"1000 Diamonds",p:900},{l:"5000 Diamonds",p:4400}], videoId:"", desc:"Recharge Mobile Legends diamonds instantly. Enter your Game ID and Server ID. Instant delivery." },
+      { name:"Free Fire Diamond", id:"free-fire", img:"images/products/free-fire.png", icon:"fa-fire", color:"#DC2626", bg:"#FEF2F2", tag:"hot", priceFrom:"৳30", currency:"Diamonds", idLabel:"Free Fire Player ID", idPlaceholder:"Enter your Free Fire Player ID", idHint:"Open Free Fire → Profile → Copy your Player ID", packages:[{l:"100 Diamonds",p:30},{l:"500 Diamonds",p:145},{l:"1000 Diamonds",p:280},{l:"5000 Diamonds",p:1380}], videoId:"", desc:"Top up Free Fire diamonds instantly. Enter your Player ID and select the diamond package." },
+      { name:"Free Fire Level Up Pass", id:"ff-pass", img:"images/products/ff-pass.png", icon:"fa-fire-flame-curved", color:"#B91C1C", bg:"#FEF2F2", tag:"", priceFrom:"৳130", currency:"Pass", idLabel:"Free Fire Player ID", idPlaceholder:"Enter your Free Fire Player ID", idHint:"Open Free Fire → Profile → Copy your Player ID", packages:[{l:"Level Up Pass",p:130}], videoId:"", desc:"Buy Free Fire Level Up Pass instantly. Enter your Player ID and complete payment." },
+      { name:"Lords Mobile", id:"lords-mobile", img:"images/products/lords-mobile.png", icon:"fa-chess-king", color:"#7C3AED", bg:"#F5F3FF", tag:"", priceFrom:"৳100", currency:"Gems", idLabel:"Lords Mobile IGG ID", idPlaceholder:"Enter your IGG ID", idHint:"Open Lords Mobile → Settings → Copy your IGG ID", packages:[{l:"300 Gems",p:100},{l:"1500 Gems",p:480},{l:"3000 Gems",p:940},{l:"8000 Gems",p:2400}], videoId:"", desc:"Top up Lords Mobile gems instantly. Enter your IGG ID and choose the gem package." },
+      { name:"Blood Strike", id:"blood-strike", img:"images/products/blood-strike.png", icon:"fa-skull-crossbones", color:"#991B1B", bg:"#FEF2F2", tag:"new", priceFrom:"৳60", currency:"Credits", idLabel:"Blood Strike ID", idPlaceholder:"Enter your Blood Strike ID", idHint:"Open Blood Strike → Profile → Copy your ID", packages:[{l:"60 Credits",p:60},{l:"300 Credits",p:290},{l:"600 Credits",p:560},{l:"1200 Credits",p:1100}], videoId:"", desc:"Recharge Blood Strike credits instantly. Fast delivery, secure payment." },
+      { name:"Delta Force", id:"delta-force", img:"images/products/delta-force.png", icon:"fa-jet-fighter", color:"#1E3A8A", bg:"#EFF6FF", tag:"new", priceFrom:"৳120", currency:"Tokens", idLabel:"Delta Force Player ID", idPlaceholder:"Enter your Delta Force Player ID", idHint:"Open Delta Force → Profile → Copy your Player ID", packages:[{l:"100 Tokens",p:120},{l:"500 Tokens",p:580},{l:"1000 Tokens",p:1140},{l:"2000 Tokens",p:2200}], videoId:"", desc:"Top up Delta Force tokens instantly. Enter your Player ID and select the package." },
+      { name:"FC Mobile", id:"fc-mobile", img:"images/products/fc-mobile.png", icon:"fa-futbol", color:"#16A34A", bg:"#F0FDF4", tag:"", priceFrom:"৳80", currency:"Points", idLabel:"FC Mobile ID", idPlaceholder:"Enter your FC Mobile ID", idHint:"Open FC Mobile → Profile → Copy your ID", packages:[{l:"100 Points",p:80},{l:"500 Points",p:390},{l:"1000 Points",p:760}], videoId:"", desc:"Recharge FC Mobile points instantly. Enter your ID and select the package." },
+      { name:"Delta Force Global", id:"delta-force-global", img:"images/products/delta-force-global.png", icon:"fa-globe", color:"#0369A1", bg:"#F0F9FF", tag:"", priceFrom:"৳150", currency:"Tokens", idLabel:"Delta Force Global ID", idPlaceholder:"Enter your Delta Force Global ID", idHint:"Open Delta Force → Profile → Copy your ID", packages:[{l:"100 Tokens",p:150},{l:"500 Tokens",p:720},{l:"1000 Tokens",p:1400}], videoId:"", desc:"Top up Delta Force Global tokens. Enter your ID, choose package, and pay." },
+      { name:"FC Mobile Silver & Point", id:"fc-mobile-sp", img:"images/products/fc-mobile-sp.png", icon:"fa-coins", color:"#CA8A04", bg:"#FEFCE8", tag:"", priceFrom:"৳60", currency:"Pack", idLabel:"FC Mobile ID", idPlaceholder:"Enter your FC Mobile ID", idHint:"Open FC Mobile → Profile → Copy your ID", packages:[{l:"Silver Pack",p:60},{l:"Point Pack",p:80},{l:"Silver+Point",p:130}], videoId:"", desc:"Buy FC Mobile Silver and Point packs. Instant delivery after payment." },
+      { name:"Ludo Club Cash & Coin", id:"ludo-club", img:"images/products/ludo-club.png", icon:"fa-dice", color:"#16A34A", bg:"#F0FDF4", tag:"", priceFrom:"৳30", currency:"Cash", idLabel:"Ludo Club ID", idPlaceholder:"Enter your Ludo Club ID", idHint:"Open Ludo Club → Profile → Copy your ID", packages:[{l:"100 Cash",p:30},{l:"500 Cash",p:140},{l:"1000 Cash",p:270},{l:"5000 Cash",p:1300}], videoId:"", desc:"Top up Ludo Club cash and coins instantly. Fast delivery guaranteed." },
+      { name:"Asphalt 9: Legends", id:"asphalt9", img:"images/products/asphalt9.png", icon:"fa-car-side", color:"#0891B2", bg:"#ECFEFF", tag:"", priceFrom:"৳100", currency:"Tokens", idLabel:"Asphalt 9 ID", idPlaceholder:"Enter your Asphalt 9 ID", idHint:"Open Asphalt 9 → Profile → Copy your ID", packages:[{l:"100 Tokens",p:100},{l:"500 Tokens",p:480},{l:"1000 Tokens",p:940}], videoId:"", desc:"Recharge Asphalt 9 Legends tokens. Enter your ID and choose the package." },
+      { name:"Marvel Rivals", id:"marvel-rivals", img:"images/products/marvel-rivals.png", icon:"fa-mask", color:"#DC2626", bg:"#FEF2F2", tag:"new", priceFrom:"৳150", currency:"Credits", idLabel:"Marvel Rivals ID", idPlaceholder:"Enter your Marvel Rivals ID", idHint:"Open Marvel Rivals → Profile → Copy your ID", packages:[{l:"100 Credits",p:150},{l:"500 Credits",p:720},{l:"1000 Credits",p:1400}], videoId:"", desc:"Top up Marvel Rivals credits instantly. Fast and secure delivery." },
+      { name:"EA Sports FC Mobile BD", id:"ea-fc-bd", img:"images/products/ea-fc-bd.png", icon:"fa-trophy", color:"#15803D", bg:"#F0FDF4", tag:"", priceFrom:"৳60", currency:"Pack", idLabel:"EA FC Mobile ID", idPlaceholder:"Enter your EA FC Mobile ID", idHint:"Open EA FC Mobile → Profile → Copy your ID", packages:[{l:"Point Pack",p:60},{l:"Silver Pack",p:80},{l:"Premium Pack",p:150}], videoId:"", desc:"Buy EA Sports FC Mobile packs for Bangladesh server. Instant delivery." }
+    ];
+
+    const giftCards = [
+      { name:"Discord Membership", id:"discord-member", img:"images/products/discord.png", icon:"fa-discord", it:"fab", color:"#5865F2", bg:"#EEF2FF", tag:"", priceFrom:"৳350", currency:"Membership", idLabel:"Discord Email", idPlaceholder:"Enter your Discord email address", idHint:"The email linked to your Discord account", packages:[{l:"1 Month",p:350},{l:"3 Months",p:950},{l:"1 Year",p:3500}], videoId:"", desc:"Buy Discord Membership instantly. Enter your Discord email and choose the duration." },
+      { name:"Tinder Subscription BD", id:"tinder", img:"images/products/tinder.png", icon:"fa-fire", color:"#E11D48", bg:"#FFF1F2", tag:"", priceFrom:"৳300", currency:"Subscription", idLabel:"Tinder Email", idPlaceholder:"Enter your Tinder email address", idHint:"The email linked to your Tinder account", packages:[{l:"1 Month Gold",p:300},{l:"1 Month Platinum",p:500},{l:"3 Months Gold",p:800}], videoId:"", desc:"Subscribe to Tinder Gold or Platinum for Bangladesh. Instant activation." },
+      { name:"Discord Nitro", id:"discord-nitro", img:"images/products/discord-nitro.png", icon:"fa-discord", it:"fab", color:"#5865F2", bg:"#EEF2FF", tag:"hot", priceFrom:"৳500", currency:"Nitro", idLabel:"Discord Email", idPlaceholder:"Enter your Discord email address", idHint:"The email linked to your Discord account", packages:[{l:"1 Month",p:500},{l:"1 Year",p:4800}], videoId:"", desc:"Buy Discord Nitro instantly. Enter your Discord email and select the plan." },
+      { name:"Truecaller Premium", id:"truecaller", img:"images/products/truecaller.png", icon:"fa-phone", color:"#2563EB", bg:"#EFF6FF", tag:"", priceFrom:"৳200", currency:"Premium", idLabel:"Truecaller Phone Number", idPlaceholder:"Enter your Truecaller phone number", idHint:"The phone number registered with Truecaller", packages:[{l:"1 Month",p:200},{l:"1 Year",p:1200}], videoId:"", desc:"Upgrade to Truecaller Premium. Enter your phone number and select the plan." },
+      { name:"NordVPN", id:"nordvpn", img:"images/products/nordvpn.png", icon:"fa-shield-halved", color:"#1E40AF", bg:"#EFF6FF", tag:"", priceFrom:"৳400", currency:"Subscription", idLabel:"Email Address", idPlaceholder:"Enter your email for NordVPN", idHint:"Your email to receive NordVPN credentials", packages:[{l:"1 Month",p:400},{l:"1 Year",p:2800},{l:"2 Years",p:4500}], videoId:"", desc:"Buy NordVPN subscription. Enter your email and choose the plan. Instant activation." },
+      { name:"Netflix Subscription", id:"netflix", img:"images/products/netflix.png", icon:"fa-film", color:"#DC2626", bg:"#FEF2F2", tag:"hot", priceFrom:"৳350", currency:"Subscription", idLabel:"Netflix Email", idPlaceholder:"Enter your Netflix email address", idHint:"The email linked to your Netflix account", packages:[{l:"1 Month Basic",p:350},{l:"1 Month Standard",p:550},{l:"1 Month Premium",p:800}], videoId:"", desc:"Subscribe to Netflix instantly. Choose your plan and enter your Netflix email." },
+      { name:"YouTube Premium", id:"youtube", img:"images/products/youtube.png", icon:"fa-youtube", it:"fab", color:"#DC2626", bg:"#FEF2F2", tag:"", priceFrom:"৳300", currency:"Premium", idLabel:"Google Account Email", idPlaceholder:"Enter your Google account email", idHint:"The email linked to your Google/YouTube account", packages:[{l:"1 Month",p:300},{l:"3 Months",p:850},{l:"1 Year",p:3000}], videoId:"", desc:"Subscribe to YouTube Premium. Enter your Google email and select the plan." },
+      { name:"Razer Gold Pin (USA)", id:"razer-gold", img:"images/products/razer-gold.png", icon:"fa-bolt", color:"#16A34A", bg:"#F0FDF4", tag:"", priceFrom:"৳500", currency:"Pin", idLabel:"Email for Delivery", idPlaceholder:"Enter your email to receive the pin", idHint:"Razer Gold PIN will be sent to this email", packages:[{l:"$10 Pin",p:500},{l:"$25 Pin",p:1200},{l:"$50 Pin",p:2400}], videoId:"", desc:"Buy Razer Gold Pin (USA). Delivered to your email instantly after payment." },
+      { name:"Valorant Point Gift Card", id:"valorant", img:"images/products/valorant.png", icon:"fa-crosshairs", color:"#DC2626", bg:"#FEF2F2", tag:"popular", priceFrom:"৳500", currency:"Points", idLabel:"Riot ID (Player#TAG)", idPlaceholder:"Enter your Riot ID (e.g., Player#TAG)", idHint:"Open Valorant → Profile → Copy your Riot ID", packages:[{l:"475 Points",p:500},{l:"1000 Points",p:1000},{l:"2050 Points",p:2000}], videoId:"", desc:"Buy Valorant Points Gift Card. Enter your Riot ID and select the point package." },
+      { name:"PlayStation Gift Card", id:"playstation", img:"images/products/playstation.png", icon:"fa-playstation", it:"fab", color:"#003791", bg:"#EFF6FF", tag:"", priceFrom:"৳600", currency:"Gift Card", idLabel:"Email for Delivery", idPlaceholder:"Enter your email to receive the code", idHint:"PlayStation code will be sent to this email", packages:[{l:"$10 Card",p:600},{l:"$25 Card",p:1400},{l:"$50 Card",p:2700}], videoId:"", desc:"Buy PlayStation Gift Card. Code delivered to your email instantly." },
+      { name:"NordVPN Standard", id:"nordvpn-std", img:"images/products/nordvpn-std.png", icon:"fa-lock", color:"#1E40AF", bg:"#EFF6FF", tag:"", priceFrom:"৳350", currency:"Subscription", idLabel:"Email Address", idPlaceholder:"Enter your email for NordVPN", idHint:"Your email to receive NordVPN credentials", packages:[{l:"1 Month",p:350},{l:"1 Year",p:2400}], videoId:"", desc:"Buy NordVPN Standard plan. Instant activation after payment." },
+      { name:"Xbox Gift Card (USA)", id:"xbox", img:"images/products/xbox.png", icon:"fa-xbox", it:"fab", color:"#107C10", bg:"#F0FDF4", tag:"", priceFrom:"৳600", currency:"Gift Card", idLabel:"Email for Delivery", idPlaceholder:"Enter your email to receive the code", idHint:"Xbox code will be sent to this email", packages:[{l:"$15 Card",p:600},{l:"$25 Card",p:1000},{l:"$50 Card",p:2000}], videoId:"", desc:"Buy Xbox Gift Card (USA). Code delivered to your email instantly after payment." }
+    ];
+
+    const allProducts = [
+      ...topUpApps.map(p => ({...p, cat:"Top-Up Apps"})),
+      ...games.map(p => ({...p, cat:"Games"})),
+      ...giftCards.map(p => ({...p, cat:"Gift Cards"}))
+    ];
+
+    /* =============================================
+       GET PRODUCT FROM URL
+       ============================================= */
+    let currentProduct = null;
+    let selectedPkgIdx = 0;
+    let quantity = 1;
+
+    function getProduct() {
+      const params = new URLSearchParams(window.location.search);
+      const pid = params.get('id');
+
+      if (!pid) { window.location.href = 'index.html'; return; }
+
+      currentProduct = allProducts.find(p => p.id === pid);
+
+      if (!currentProduct) { window.location.href = 'index.html'; return; }
+
+      renderProduct();
+    }
+
+    /* =============================================
+       RENDER PRODUCT
+       ============================================= */
+    function renderProduct() {
+      const p = currentProduct;
+      const it = p.it || 'fas';
+
+      document.title = `${p.name} – CartStore.com`;
+
+      // Breadcrumb
+      document.getElementById('bcCat').textContent = p.cat;
+      document.getElementById('bcCat').href = `index.html#${p.cat === 'Top-Up Apps' ? 'topup-apps' : p.cat === 'Games' ? 'games' : 'giftcards'}`;
+      document.getElementById('bcName').textContent = p.name;
+
+      // Image
+      document.getElementById('pdImage').innerHTML = `
+        <img src="${p.img}" alt="${p.name}"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="pd-img-fallback" style="display:none;background:${p.bg};color:${p.color};width:100%;height:100%;">
+          <i class="${it} ${p.icon}"></i>
+          <span>${p.name}</span>
+        </div>`;
+
+      // Info
+      document.getElementById('pdCat').textContent = p.cat;
+      document.getElementById('pdTitle').textContent = p.name + ' Top-Up';
+      document.getElementById('pdDesc').textContent = p.desc || 'Instant top-up delivered to your account within seconds. Secure payment, 24/7 support.';
+
+      // Dynamic ID label
+      document.getElementById('pdIdLabelText').textContent = `Enter ${p.idLabel || 'User ID'}`;
+      document.getElementById('pdUserId').placeholder = p.idPlaceholder || 'Enter your ID';
+      document.getElementById('pdIdHint').textContent = p.idHint || 'Enter the ID associated with your account';
+
+      // Packages
+      renderPackages();
+
+      // Video
+      renderVideo();
+
+      // Related
+      renderRelated();
+    }
+
+    /* =============================================
+       PACKAGES
+       ============================================= */
+    function renderPackages() {
+      const pkgs = currentProduct.packages;
+      const container = document.getElementById('pdPackages');
+
+      container.innerHTML = pkgs.map((pkg, i) => `
+        <div class="pd-pkg ${i === selectedPkgIdx ? 'selected' : ''}" onclick="selectPkg(${i})">
+          <div class="pd-pkg-left">
+            <div class="pd-pkg-radio"></div>
+            <div class="pd-pkg-name">${pkg.l}</div>
+          </div>
+          <div class="pd-pkg-price">৳${pkg.p.toLocaleString()}</div>
+        </div>
+      `).join('');
+
+      updatePrice();
+    }
+
+    function selectPkg(idx) {
+      selectedPkgIdx = idx;
+      renderPackages();
+    }
+
+    function changeQty(d) {
+      quantity += d;
+      if (quantity < 1) quantity = 1;
+      if (quantity > 10) quantity = 10;
+      document.getElementById('pdQty').value = quantity;
+      updatePrice();
+    }
+
+    function updatePrice() {
+      const price = (currentProduct.packages[selectedPkgIdx]?.p || 0) * quantity;
+      document.getElementById('pdTotalPrice').textContent = price.toLocaleString();
+    }
+
+    /* =============================================
+       VIDEO
+       ============================================= */
+    function renderVideo() {
+      const vid = currentProduct.videoId;
+      const container = document.getElementById('pdVideo');
+
+      if (vid) {
+        container.innerHTML = `<iframe src="https://www.youtube.com/embed/${vid}" title="How to Recharge" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>`;
+      } else {
+        container.innerHTML = `
+          <div class="pd-video-placeholder" onclick="toast('Video guide coming soon!','')">
+            <i class="fab fa-youtube"></i>
+            <span>Video guide coming soon</span>
+          </div>`;
+      }
+    }
+
+    /* =============================================
+       RELATED PRODUCTS
+       ============================================= */
+    function renderRelated() {
+      const related = allProducts
+        .filter(p => p.cat === currentProduct.cat && p.id !== currentProduct.id)
+        .slice(0, 4);
+
+      const container = document.getElementById('pdRelated');
+
+      container.innerHTML = related.map(p => {
+        const it = p.it || 'fas';
+        const tagHTML = p.tag ? `<span class="p-tag ${p.tag}">${p.tag === 'hot' ? 'Hot 🔥' : p.tag === 'new' ? 'New ⭐' : 'Popular 🏷️'}</span>` : '';
+        const price = p.priceFrom || `৳${p.packages?.[0]?.p || 0}`;
+
+        return `
+          <a href="product.html?id=${p.id}" class="product-card">
+            ${tagHTML}
+            <div class="p-img">
+              <img src="${p.img}" alt="${p.name}"
+                   onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+              <div class="p-img-fallback" style="display:none;background:${p.bg};color:${p.color};width:100%;height:100%;">
+                <i class="${it} ${p.icon}" style="font-size:2rem;"></i>
+                <span style="font-size:0.6rem;">${p.name}</span>
+              </div>
+            </div>
+            <div class="p-body">
+              <div class="p-name">${p.name}</div>
+              <div class="p-label"><i class="fas fa-circle-check"></i> Instant</div>
+              <div class="p-bottom">
+                <span class="p-price">${price}</span>
+                <span class="p-buy"><i class="fas fa-bolt"></i> Buy</span>
+              </div>
+            </div>
+          </a>`;
+      }).join('');
+    }
+
+    /* =============================================
+       PROCEED TO CHECKOUT
+       — Sends data to Google Sheets first
+       ============================================= */
+    function generateOrderId() {
+      const now = new Date();
+      const y = now.getFullYear().toString().slice(-2);
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      return `CS${y}${m}${d}${rand}`;
+    }
+
+    async function proceedCheckout() {
+      const userId = document.getElementById('pdUserId').value.trim();
+
+      if (!userId) {
+        toast('Please enter your ' + (currentProduct.idLabel || 'User ID'), 'error');
+        document.getElementById('pdUserId').focus();
+        return;
+      }
+
+      const pkg = currentProduct.packages[selectedPkgIdx];
+      const totalPrice = pkg.p * quantity;
+      const orderId = generateOrderId();
+
+      const orderData = {
+        product: currentProduct.name,
+        productId: currentProduct.id,
+        package: pkg.l,
+        userId: userId,
+        quantity: quantity,
+        unitPrice: pkg.p,
+        totalPrice: totalPrice,
+        currency: currentProduct.currency || '',
+        cat: currentProduct.cat,
+        timestamp: new Date().toISOString(),
+        orderId: orderId
+      };
+
+      // Save to sessionStorage
+      sessionStorage.setItem('cartStoreOrder', JSON.stringify(orderData));
+
+      // Show sending indicator
+      const sendEl = document.getElementById('pdSending');
+      const btnEl = document.getElementById('pdSubmitBtn');
+      sendEl.classList.add('show');
+      btnEl.style.display = 'none';
+
+      // Send to Google Sheets
+      if (GOOGLE_SHEET_URL && GOOGLE_SHEET_URL !== 'https://script.google.com/macros/s/AKfycbz_fd9L8JrycgrmaZaqtC7joT0jioHV_FRVm4BMDioqSpnHBOHGTuhZb8qBPm05Uuar/exec') {
+        try {
+          const sheetData = {
+            timestamp: orderData.timestamp,
+            orderId: orderData.orderId,
+            product: orderData.product,
+            package: orderData.package,
+            userId: orderData.userId,
+            quantity: orderData.quantity,
+            unitPrice: orderData.unitPrice,
+            totalPrice: orderData.totalPrice,
+            currency: orderData.currency,
+            category: orderData.cat,
+            status: 'Pending'
+          };
+
+          await fetch(GOOGLE_SHEET_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(sheetData)
+          });
+
+          console.log('Order sent to Google Sheets:', orderId);
+        } catch (err) {
+          console.error('Google Sheets error:', err);
+          // Continue even if Google Sheets fails
+        }
+      }
+
+      // Redirect to checkout
+      window.location.href = 'checkout.html';
+    }
+
+    /* =============================================
+       SEARCH
+       ============================================= */
+    const sInput = document.getElementById('searchInput');
+    const mInput = document.getElementById('mSearchInput');
+    const sDrop = document.getElementById('searchDropdown');
+
+    function runSearch(query) {
+      const q = query.trim().toLowerCase();
+      if (q.length < 2) { sDrop.classList.remove('open'); return; }
+
+      const res = allProducts.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.id.includes(q) ||
+        (p.currency && p.currency.toLowerCase().includes(q))
+      );
+
+      if (!res.length) {
+        sDrop.innerHTML = '<div class="search-empty">No results found</div>';
+      } else {
+        sDrop.innerHTML = res.slice(0, 8).map(p => {
+          const it = p.it || 'fas';
+          return `
+            <a href="product.html?id=${p.id}" class="search-item">
+              <div class="search-item-img">
+                <img src="${p.img}" alt="${p.name}"
+                     onerror="this.style.display='none';this.parentElement.innerHTML='<i class=\\'${it} ${p.icon} fallback-icon\\'></i>';">
+              </div>
+              <div class="search-item-info">
+                <div class="search-item-name">${p.name}</div>
+                <div class="search-item-cat">${p.cat}</div>
+              </div>
+            </a>`;
+        }).join('');
+      }
+
+      sDrop.classList.add('open');
+
+      if (window.innerWidth > 768) {
+        const wrapper = document.getElementById('searchWrapper');
+        const rect = wrapper.getBoundingClientRect();
+        sDrop.style.position = 'absolute';
+        sDrop.style.top = (rect.bottom + 6) + 'px';
+        sDrop.style.left = rect.left + 'px';
+        sDrop.style.width = rect.width + 'px';
+      }
+    }
+
+    sInput.addEventListener('input', function() { runSearch(this.value); });
+    sInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') { const f = sDrop.querySelector('.search-item'); if (f) f.click(); } });
+
+    mInput.addEventListener('input', function() {
+      runSearch(this.value);
+      if (this.value.trim().length >= 2) {
+        const rect = this.getBoundingClientRect();
+        sDrop.style.position = 'fixed';
+        sDrop.style.top = (rect.bottom + 6) + 'px';
+        sDrop.style.left = '12px';
+        sDrop.style.right = '12px';
+        sDrop.style.width = 'auto';
+      }
+    });
+    mInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') { const f = sDrop.querySelector('.search-item'); if (f) f.click(); } });
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.search-wrapper') && !e.target.closest('.m-search') && !e.target.closest('.search-dropdown')) {
+        sDrop.classList.remove('open');
+      }
+    });
+
+    function doSearch() { runSearch(sInput.value); sInput.focus(); }
+
+    /* =============================================
+       MOBILE MENU
+       ============================================= */
+    const mobToggle = document.getElementById('mobToggle');
+    const navBar = document.getElementById('navBar');
+
+    mobToggle.addEventListener('click', () => {
+      navBar.classList.toggle('open');
+      const ic = mobToggle.querySelector('i');
+      ic.className = navBar.classList.contains('open') ? 'fas fa-times' : 'fas fa-bars';
+    });
+
+    document.querySelectorAll('.nav-link').forEach(l =>
+      l.addEventListener('click', () => {
+        navBar.classList.remove('open');
+        mobToggle.querySelector('i').className = 'fas fa-bars';
+      })
+    );
+
+    /* =============================================
+       SCROLL TOP
+       ============================================= */
+    window.addEventListener('scroll', () => {
+      document.getElementById('scrollTop').classList.toggle('show', window.scrollY > 400);
+    });
+
+    /* =============================================
+       TOAST
+       ============================================= */
+    function toast(msg, type = '') {
+      const w = document.getElementById('toastWrap');
+      const t = document.createElement('div');
+      t.className = 'toast ' + type;
+      t.innerHTML = `<i class="fas ${type==='error'?'fa-exclamation-circle':type==='success'?'fa-check-circle':'fa-info-circle'}"></i> ${msg}`;
+      w.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translateX(100%)';
+        t.style.transition = 'all 0.3s';
+        setTimeout(() => t.remove(), 300);
+      }, 3000);
+    }
+
+    /* =============================================
+       INIT
+       ============================================= */
+    document.addEventListener('DOMContentLoaded', getProduct);
+  </script>
+
+</body>
+</html>   
+
+
+
+
+
+

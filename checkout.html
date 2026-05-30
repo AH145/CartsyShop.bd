@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout – CartStore.com</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='20' width='100' height='100' fill='%232563EB'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>C</text></svg>">
+  <style>
+    /* ============================================
+       CHECKOUT PAGE STYLES
+       ============================================ */
+
+    .ck-wrap {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+      padding: 32px 0 48px;
+      align-items: start;
+    }
+
+    /* Steps indicator */
+    .ck-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 24px 0 8px;
+    }
+
+    .ck-step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gray-400);
+    }
+
+    .ck-step-item.active { color: var(--primary); }
+    .ck-step-item.done { color: var(--success); }
+
+    .ck-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 2px solid var(--gray-300);
+      color: var(--gray-400);
+      flex-shrink: 0;
+    }
+
+    .ck-step-item.active .ck-step-num {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    .ck-step-item.done .ck-step-num {
+      border-color: var(--success);
+      background: var(--success);
+      color: var(--white);
+    }
+
+    .ck-step-line {
+      width: 40px;
+      height: 2px;
+      background: var(--gray-200);
+      margin: 0 8px;
+      flex-shrink: 0;
+    }
+
+    .ck-step-line.done { background: var(--success); }
+
+    /* Card */
+    .ck-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .ck-card-head {
+      padding: 16px 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .ck-card-head i { color: var(--primary); font-size: 0.85rem; }
+
+    .ck-card-body { padding: 20px; }
+
+    /* Form fields */
+    .ck-field { margin-bottom: 16px; }
+
+    .ck-field label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gray-700);
+      margin-bottom: 6px;
+    }
+
+    .ck-field label i { color: var(--primary); font-size: 0.7rem; }
+    .ck-field label .req { color: var(--danger); font-size: 0.75rem; }
+
+    .ck-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 0.88rem;
+      color: var(--gray-800);
+      background: var(--gray-50);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .ck-input:focus {
+      border-color: var(--primary);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
+    }
+
+    .ck-input::placeholder { color: var(--gray-400); }
+
+    .ck-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Payment Methods */
+    .ck-pay-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .ck-pay-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .ck-pay-option:hover { border-color: var(--primary-light); background: var(--primary-lighter); }
+
+    .ck-pay-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-lighter);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+
+    .ck-pay-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .ck-pay-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .ck-pay-icon .fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      font-size: 1rem;
+    }
+
+    .pay-bkash { background: #FEE2E2; color: #E2136E; }
+    .pay-nagad { background: #FFF7ED; color: #F26522; }
+    .pay-rocket { background: #F0FDF4; color: #8B2F89; }
+    .pay-upay { background: #EFF6FF; color: #2563EB; }
+
+    .ck-pay-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+
+    .ck-pay-type {
+      font-size: 0.65rem;
+      color: var(--gray-400);
+      font-weight: 500;
+    }
+
+    /* Submit */
+    .ck-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: var(--white);
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: var(--radius);
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .ck-submit:hover { background: var(--primary-dark); }
+    .ck-submit:active { transform: scale(0.98); }
+
+    .ck-secure {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+      font-size: 0.72rem;
+      color: var(--gray-400);
+    }
+
+    .ck-secure i { color: var(--success); }
+
+    /* ============================================
+       ORDER SUMMARY (Right)
+       ============================================ */
+    .ck-summary {
+      background: var(--white);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .ck-summary-head {
+      background: var(--gray-900);
+      color: var(--white);
+      padding: 14px 20px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ck-summary-body { padding: 20px; }
+
+    .ck-sum-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .ck-sum-item:last-of-type { border-bottom: none; }
+
+    .ck-sum-label {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+
+    .ck-sum-value {
+      font-size: 0.82rem;
+      color: var(--gray-800);
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .ck-sum-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0 0;
+      margin-top: 8px;
+      border-top: 2px solid var(--gray-200);
+    }
+
+    .ck-sum-total-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .ck-sum-total-value {
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    /* ============================================
+       PAYMENT INSTRUCTION VIEW
+       ============================================ */
+    .ck-pay-instruction {
+      display: none;
+    }
+
+    .ck-pay-instruction.active {
+      display: block;
+    }
+
+    .ck-pi-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .ck-pi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    .ck-pi-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .ck-pi-icon .fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      font-size: 1.4rem;
+    }
+
+    .ck-pi-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gray-900);
+    }
+
+    .ck-pi-subtitle {
+      font-size: 0.78rem;
+      color: var(--gray-400);
+    }
+
+    .ck-pi-info {
+      background: var(--primary-lighter);
+      border: 1px solid var(--primary-light);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .ck-pi-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .ck-pi-info-label {
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      font-weight: 500;
+    }
+
+    .ck-pi-info-value {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ck-copy-btn {
+      padding: 4px 10px;
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .ck-copy-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .ck-copy-btn.copied {
+      background: #D1FAE5;
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    /* Steps */
+    .ck-pi-steps {
+      margin-bottom: 20px;
+    }
+
+    .ck-pi-step {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .ck-pi-step:last-child { border-bottom: none; }
+
+    .ck-pi-step-num {
+      width: 24px;
+      height: 24px;
+      background: var(--primary);
+      color: var(--white);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .ck-pi-step-text {
+      font-size: 0.85rem;
+      color: var(--gray-700);
+      line-height: 1.6;
+    }
+
+    .ck-pi-step-text strong {
+      color: var(--gray-900);
+    }
+
+    .ck-pi-step-text .highlight {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Payment fields section */
+    .ck-txn-section {
+      background: var(--white);
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .ck-txn-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ck-txn-label i { color: var(--primary); }
+
+    .ck-txn-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--gray-200);
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gray-800);
+      background: var(--gray-50);
+      transition: border-color 0.2s;
+      letter-spacing: 0.03em;
+    }
+
+    .ck-txn-input:focus {
+      border-color: var(--primary);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.08);
+    }
+
+    .ck-txn-input::placeholder { color: var(--gray-400); font-weight: 400; }
+
+    .ck-txn-hint {
+      font-size: 0.7rem;
+      color: var(--gray-400);
+      margin-top: 6px;
+    }
+
+    .ck-txn-divider {
+      border: none;
+      border-top: 1px solid var(--gray-200);
+      margin: 16px 0;
+    }
+
+    /* Verify button */
+    .ck-verify-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: var(--white);
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: var(--radius);
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .ck-verify-btn:hover { background: var(--primary-dark); }
+
+    .ck-back-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      transition: color 0.2s;
+      margin-bottom: 16px;
+    }
+
+    .ck-back-btn:hover { color: var(--primary); }
+
+    /* Sending state */
+    .ck-sending {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      background: var(--primary-lighter);
+      color: var(--primary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+    }
+
+    .ck-sending.show { display: flex; }
+
+    .ck-sending .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--primary-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ============================================
+       RESPONSIVE
+       ============================================ */
+    @media (max-width: 768px) {
+      .ck-wrap {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 16px 0 32px;
+      }
+
+      .ck-row {
+        grid-template-columns: 1fr;
+      }
+
+      .ck-pay-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .ck-step-item span { display: none; }
+      .ck-steps { gap: 0; }
+    }
+
+    @media (max-width: 480px) {
+      .ck-pay-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .ck-pay-option {
+        padding: 10px 12px;
+      }
+
+      .ck-pi-header { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======== HEADER ======== -->
+  <header class="header">
+    <div class="container">
+      <div class="header-top">
+        <a href="index.html" class="logo">
+          <img src="images/logo.png" alt="CartStore" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+          <div class="logo-fallback" style="display:none;">
+            <div class="logo-icon-box"><i class="fas fa-bolt"></i></div>
+            Cart<span>Store</span>
+          </div>
+        </a>
+        <div class="search-wrapper" id="searchWrapper">
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search apps, games, or gift cards..." autocomplete="off">
+            <button onclick="doSearch()"><i class="fas fa-search"></i></button>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="login.html" class="hdr-btn"><i class="fas fa-user"></i><span>Login</span></a>
+          <button class="mobile-toggle" id="mobToggle" aria-label="Menu"><i class="fas fa-bars"></i></button>
+        </div>
+      </div>
+      <div class="m-search">
+        <input type="text" id="mSearchInput" placeholder="Search apps, games, or gift cards..." autocomplete="off">
+      </div>
+    </div>
+  </header>
+
+  <div class="search-dropdown" id="searchDropdown"></div>
+
+  <nav class="nav-bar" id="navBar">
+    <div class="container">
+      <a href="index.html" class="nav-link"><i class="fas fa-home"></i> Home</a>
+      <a href="index.html#topup-apps" class="nav-link"><i class="fas fa-mobile-screen"></i> Topup Apps</a>
+      <a href="index.html#games" class="nav-link"><i class="fas fa-gamepad"></i> Top Up Games</a>
+      <a href="index.html#giftcards" class="nav-link"><i class="fas fa-gift"></i> Gift Cards</a>
+    </div>
+  </nav>
+
+  <!-- ======== STEPS INDICATOR ======== -->
+  <div class="container">
+    <div class="ck-steps">
+      <div class="ck-step-item done" id="step1">
+        <div class="ck-step-num"><i class="fas fa-check"></i></div>
+        <span>Select Product</span>
+      </div>
+      <div class="ck-step-line done"></div>
+      <div class="ck-step-item active" id="step2">
+        <div class="ck-step-num">2</div>
+        <span>Checkout</span>
+      </div>
+      <div class="ck-step-line" id="stepLine2"></div>
+      <div class="ck-step-item" id="step3">
+        <div class="ck-step-num">3</div>
+        <span>Payment</span>
+      </div>
+      <div class="ck-step-line" id="stepLine3"></div>
+      <div class="ck-step-item" id="step4">
+        <div class="ck-step-num">4</div>
+        <span>Confirmed</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== CHECKOUT CONTENT ======== -->
+  <div class="container">
+    <div class="ck-wrap">
+
+      <!-- ===== LEFT COLUMN ===== -->
+      <div class="ck-left">
+
+        <!-- VIEW 1: Billing + Payment Selection -->
+        <div id="checkoutView">
+
+          <!-- Billing Info -->
+          <div class="ck-card" style="margin-bottom:20px;">
+            <div class="ck-card-head"><i class="fas fa-user"></i> Billing Information</div>
+            <div class="ck-card-body">
+              <div class="ck-field">
+                <label><i class="fas fa-user"></i> Full Name <span class="req">*</span></label>
+                <input type="text" class="ck-input" id="ckName" placeholder="Enter your full name">
+              </div>
+              <div class="ck-row">
+                <div class="ck-field">
+                  <label><i class="fas fa-phone"></i> Phone Number <span class="req">*</span></label>
+                  <input type="tel" class="ck-input" id="ckPhone" placeholder="e.g., 0187066xxxx">
+                </div>
+                <div class="ck-field">
+                  <label><i class="fas fa-envelope"></i> Email Address <span class="req">*</span></label>
+                  <input type="email" class="ck-input" id="ckEmail" placeholder="you@example.com">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payment Method -->
+          <div class="ck-card">
+            <div class="ck-card-head"><i class="fas fa-wallet"></i> Select Payment Method</div>
+            <div class="ck-card-body">
+
+              <div class="ck-pay-grid">
+                <div class="ck-pay-option" onclick="selectPayment('bkash', this)">
+                  <div class="ck-pay-icon pay-bkash">
+                    <img src="images/payments/bkash.png" alt="bKash" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    <div class="fallback" style="display:none;"><i class="fas fa-wallet"></i></div>
+                  </div>
+                  <div>
+                    <div class="ck-pay-name">bKash</div>
+                    <div class="ck-pay-type">Mobile Banking</div>
+                  </div>
+                </div>
+                <div class="ck-pay-option" onclick="selectPayment('nagad', this)">
+                  <div class="ck-pay-icon pay-nagad">
+                    <img src="images/payments/nagad.png" alt="Nagad" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    <div class="fallback" style="display:none;"><i class="fas fa-wallet"></i></div>
+                  </div>
+                  <div>
+                    <div class="ck-pay-name">Nagad</div>
+                    <div class="ck-pay-type">Mobile Banking</div>
+                  </div>
+                </div>
+                <div class="ck-pay-option" onclick="selectPayment('rocket', this)">
+                  <div class="ck-pay-icon pay-rocket">
+                    <img src="images/payments/rocket.png" alt="Rocket" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    <div class="fallback" style="display:none;"><i class="fas fa-wallet"></i></div>
+                  </div>
+                  <div>
+                    <div class="ck-pay-name">Rocket</div>
+                    <div class="ck-pay-type">Mobile Banking</div>
+                  </div>
+                </div>
+                <div class="ck-pay-option" onclick="selectPayment('upay', this)">
+                  <div class="ck-pay-icon pay-upay">
+                    <img src="images/payments/upay.png" alt="Upay" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                    <div class="fallback" style="display:none;"><i class="fas fa-wallet"></i></div>
+                  </div>
+                  <div>
+                    <div class="ck-pay-name">Upay</div>
+                    <div class="ck-pay-type">Mobile Banking</div>
+                  </div>
+                </div>
+              </div>
+
+              <button class="ck-submit" onclick="goToPayment()">
+                <i class="fas fa-arrow-right"></i> Proceed to Payment
+              </button>
+
+              <div class="ck-secure">
+                <i class="fas fa-lock"></i> Secure & Encrypted Payment
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: Payment Instructions -->
+        <div class="ck-pay-instruction" id="paymentView">
+          <button class="ck-back-btn" onclick="backToCheckout()">
+            <i class="fas fa-arrow-left"></i> Back to Checkout
+          </button>
+
+          <div class="ck-card">
+            <div class="ck-card-body">
+
+              <!-- Payment header -->
+              <div class="ck-pi-header">
+                <div class="ck-pay-icon ck-pi-icon" id="piIcon"></div>
+                <div>
+                  <div class="ck-pi-title" id="piTitle">Payment</div>
+                  <div class="ck-pi-subtitle">Follow the instructions below</div>
+                </div>
+              </div>
+
+              <!-- Invoice info -->
+              <div class="ck-pi-info">
+                <div class="ck-pi-info-row">
+                  <span class="ck-pi-info-label">Invoice ID</span>
+                  <span class="ck-pi-info-value" id="piInvoice">—</span>
+                </div>
+                <div class="ck-pi-info-row">
+                  <span class="ck-pi-info-label">Payment Amount</span>
+                  <span class="ck-pi-info-value" style="color:var(--primary);font-size:1.1rem;" id="piAmount">৳0</span>
+                </div>
+                <div class="ck-pi-info-row">
+                  <span class="ck-pi-info-label">Send To</span>
+                  <span class="ck-pi-info-value" id="piAccount">
+                    <span id="piAccountNum">—</span>
+                    <button class="ck-copy-btn" id="copyAccountBtn" onclick="copyAccount()">
+                      <i class="fas fa-copy"></i> Copy
+                    </button>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Steps -->
+              <div class="ck-pi-steps" id="piSteps"></div>
+
+              <!-- Payment Account Number + Transaction ID -->
+              <div class="ck-txn-section">
+                <div class="ck-txn-label"><i class="fas fa-mobile-screen"></i> Your <span id="piMethodLabel">bKash</span> Number <span class="req" style="color:var(--danger);font-size:0.75rem;">*</span></div>
+                <input type="tel" class="ck-txn-input" id="ckPayAccount" placeholder="e.g., 01712345678">
+                <div class="ck-txn-hint">Enter the mobile number you used to send money from</div>
+
+                <hr class="ck-txn-divider">
+
+                <div class="ck-txn-label"><i class="fas fa-hashtag"></i> Transaction ID <span class="req" style="color:var(--danger);font-size:0.75rem;">*</span></div>
+                <input type="text" class="ck-txn-input" id="ckTxnId" placeholder="e.g., TXN123456789">
+                <div class="ck-txn-hint">After sending money, enter the Transaction ID you received</div>
+              </div>
+
+              <!-- Sending indicator -->
+              <div class="ck-sending" id="ckSending">
+                <div class="spinner"></div>
+                Verifying payment...
+              </div>
+
+              <!-- Verify button -->
+              <button class="ck-verify-btn" id="verifyBtn" onclick="verifyPayment()">
+                <i class="fas fa-check-circle"></i> Verify Payment
+              </button>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ===== RIGHT COLUMN (Order Summary) ===== -->
+      <div class="ck-right">
+        <div class="ck-summary">
+          <div class="ck-summary-head"><i class="fas fa-receipt"></i> Order Summary</div>
+          <div class="ck-summary-body" id="summaryBody"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======== FOOTER ======== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <div class="f-logo">Cart<span>Store</span></div>
+          <p>Top Up Instantly – Trusted by Thousands.</p>
+          <div class="footer-social">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-whatsapp"></i></a>
+            <a href="#"><i class="fab fa-telegram-plane"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html"><i class="fas fa-chevron-right"></i> Home</a></li>
+            <li><a href="index.html#topup-apps"><i class="fas fa-chevron-right"></i> Top-Up Apps</a></li>
+            <li><a href="index.html#games"><i class="fas fa-chevron-right"></i> Games</a></li>
+            <li><a href="index.html#giftcards"><i class="fas fa-chevron-right"></i> Gift Cards</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Terms of Use</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Privacy Policy</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Refund Policy</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li><a href="mailto:support@cartstore.com"><i class="fas fa-envelope"></i> support@cartstore.com</a></li>
+            <li><a href="https://wa.me/8801558086520"><i class="fab fa-whatsapp"></i> +880 1558-086520</a></li>
+            <li><a href="#"><i class="fab fa-facebook"></i> Facebook Page</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-pay">
+        <div class="fp-item"><i class="fab fa-cc-visa"></i> Visa</div>
+        <div class="fp-item"><i class="fab fa-cc-mastercard"></i> Master</div>
+        <div class="fp-item"><i class="fas fa-wallet"></i> bKash</div>
+        <div class="fp-item"><i class="fas fa-wallet"></i> Nagad</div>
+        <div class="fp-item"><i class="fas fa-wallet"></i> Rocket</div>
+        <div class="fp-item"><i class="fas fa-wallet"></i> Upay</div>
+      </div>
+      <div class="footer-bottom">&copy; 2025 CartStore.com — All rights reserved.</div>
+    </div>
+  </footer>
+
+  <!-- ======== WHATSAPP ======== -->
+  <div class="wa-float">
+    <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})"><i class="fas fa-chevron-up"></i></button>
+    <a href="https://wa.me/8801558086520" target="_blank" class="wa-btn"><i class="fab fa-whatsapp"></i></a>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <!-- ======== JAVASCRIPT ======== -->
+  <script>
+    /* =============================================
+       GOOGLE SHEETS CONFIG
+       ============================================= */
+    const GOOGLE_SHEET_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+
+    /* =============================================
+       PAYMENT METHOD CONFIG
+       — Edit account numbers, dial codes, images here
+       ============================================= */
+    const paymentConfig = {
+      bkash: {
+        name: 'bKash',
+        img: 'images/payments/bkash.png',
+        fallbackIcon: 'fas fa-wallet',
+        iconClass: 'pay-bkash',
+        accountNumber: '015580865206',
+        dialCode: '*247#',
+        steps: [
+          { text: 'Go to your bKash mobile menu by dialing <strong class="highlight">*247#</strong> or open the bKash app' },
+          { text: 'Choose <strong>"Send Money"</strong>' },
+          { text: 'Enter Receiver Account Number: <strong class="highlight">015580865206</strong>' },
+          { text: 'Enter the amount: <strong class="highlight" id="stepAmount">0</strong>' },
+          { text: 'Enter your bKash mobile menu PIN to confirm' },
+          { text: 'Done! You will receive a confirmation message from bKash with the Transaction ID' }
+        ]
+      },
+      nagad: {
+        name: 'Nagad',
+        img: 'images/payments/nagad.png',
+        fallbackIcon: 'fas fa-wallet',
+        iconClass: 'pay-nagad',
+        accountNumber: '015580865206',
+        dialCode: '*167#',
+        steps: [
+          { text: 'Go to your Nagad mobile menu by dialing <strong class="highlight">*167#</strong> or open the Nagad app' },
+          { text: 'Choose <strong>"Send Money"</strong>' },
+          { text: 'Enter Receiver Account Number: <strong class="highlight">015580865206</strong>' },
+          { text: 'Enter the amount: <strong class="highlight" id="stepAmount">0</strong>' },
+          { text: 'Enter your Nagad mobile menu PIN to confirm' },
+          { text: 'Done! You will receive a confirmation message from Nagad with the Transaction ID' }
+        ]
+      },
+      rocket: {
+        name: 'Rocket',
+        img: 'images/payments/rocket.png',
+        fallbackIcon: 'fas fa-wallet',
+        iconClass: 'pay-rocket',
+        accountNumber: '015580865206',
+        dialCode: '*322#',
+        steps: [
+          { text: 'Go to your Rocket mobile menu by dialing <strong class="highlight">*322#</strong> or open the Rocket app' },
+          { text: 'Choose <strong>"Send Money"</strong>' },
+          { text: 'Enter Receiver Account Number: <strong class="highlight">015580865206</strong>' },
+          { text: 'Enter the amount: <strong class="highlight" id="stepAmount">0</strong>' },
+          { text: 'Now enter your Rocket mobile menu PIN to confirm' },
+          { text: 'Done! You will receive a confirmation message from Rocket with the Transaction ID' }
+        ]
+      },
+      upay: {
+        name: 'Upay',
+        img: 'images/payments/upay.png',
+        fallbackIcon: 'fas fa-wallet',
+        iconClass: 'pay-upay',
+        accountNumber: '015580865206',
+        dialCode: '*268#',
+        steps: [
+          { text: 'Go to your Upay mobile menu by dialing <strong class="highlight">*268#</strong> or open the Upay app' },
+          { text: 'Choose <strong>"Send Money"</strong>' },
+          { text: 'Enter Receiver Account Number: <strong class="highlight">015580865206</strong>' },
+          { text: 'Enter the amount: <strong class="highlight" id="stepAmount">0</strong>' },
+          { text: 'Enter your Upay mobile menu PIN to confirm' },
+          { text: 'Done! You will receive a confirmation message from Upay with the Transaction ID' }
+        ]
+      }
+    };
+
+    /* =============================================
+       ORDER DATA
+       ============================================= */
+    let orderData = null;
+    let selectedPayment = null;
+
+    function loadOrder() {
+      const stored = sessionStorage.getItem('cartStoreOrder');
+      if (!stored) {
+        window.location.href = 'index.html';
+        return;
+      }
+      orderData = JSON.parse(stored);
+      renderSummary();
+    }
+
+    /* =============================================
+       RENDER ORDER SUMMARY
+       ============================================= */
+    function renderSummary() {
+      const container = document.getElementById('summaryBody');
+      let html = '';
+
+      html += `<div class="ck-sum-item">
+        <span class="ck-sum-label">Product</span>
+        <span class="ck-sum-value">${orderData.product}</span>
+      </div>`;
+
+      html += `<div class="ck-sum-item">
+        <span class="ck-sum-label">Package</span>
+        <span class="ck-sum-value">${orderData.package}</span>
+      </div>`;
+
+      html += `<div class="ck-sum-item">
+        <span class="ck-sum-label">User ID</span>
+        <span class="ck-sum-value">${maskId(orderData.userId)}</span>
+      </div>`;
+
+      html += `<div class="ck-sum-item">
+        <span class="ck-sum-label">Quantity</span>
+        <span class="ck-sum-value">×${orderData.quantity}</span>
+      </div>`;
+
+      html += `<div class="ck-sum-item">
+        <span class="ck-sum-label">Subtotal</span>
+        <span class="ck-sum-value">৳${orderData.totalPrice.toLocaleString()}</span>
+      </div>`;
+
+      html += `<div class="ck-sum-total">
+        <span class="ck-sum-total-label">Total</span>
+        <span class="ck-sum-total-value">৳${orderData.totalPrice.toLocaleString()}</span>
+      </div>`;
+
+      container.innerHTML = html;
+    }
+
+    function maskId(id) {
+      if (id.length <= 4) return id;
+      return id.substring(0, 4) + '****' + id.substring(id.length - 2);
+    }
+
+    /* =============================================
+       PAYMENT SELECTION
+       ============================================= */
+    function selectPayment(method, el) {
+      selectedPayment = method;
+      document.querySelectorAll('.ck-pay-option').forEach(opt => opt.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    /* =============================================
+       GO TO PAYMENT VIEW
+       ============================================= */
+    function goToPayment() {
+      const name = document.getElementById('ckName').value.trim();
+      const phone = document.getElementById('ckPhone').value.trim();
+      const email = document.getElementById('ckEmail').value.trim();
+
+      if (!name) { toast('Please enter your name', 'error'); document.getElementById('ckName').focus(); return; }
+      if (!phone) { toast('Please enter your phone number', 'error'); document.getElementById('ckPhone').focus(); return; }
+      if (!email) { toast('Please enter your email address', 'error'); document.getElementById('ckEmail').focus(); return; }
+
+      if (!selectedPayment) {
+        toast('Please select a payment method', 'error');
+        return;
+      }
+
+      // Save billing data
+      orderData.billingName = name;
+      orderData.billingPhone = phone;
+      orderData.billingEmail = email;
+      orderData.paymentMethod = selectedPayment;
+
+      sessionStorage.setItem('cartStoreOrder', JSON.stringify(orderData));
+
+      // Send billing info to Google Sheets
+      sendToGoogleSheets('Checkout_Started');
+
+      // Render payment instructions
+      renderPaymentView();
+
+      // Switch views
+      document.getElementById('checkoutView').style.display = 'none';
+      document.getElementById('paymentView').classList.add('active');
+
+      // Update steps
+      document.getElementById('step2').className = 'ck-step-item done';
+      document.getElementById('step2').querySelector('.ck-step-num').innerHTML = '<i class="fas fa-check"></i>';
+      document.getElementById('stepLine2').className = 'ck-step-line done';
+      document.getElementById('step3').className = 'ck-step-item active';
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =============================================
+       RENDER PAYMENT INSTRUCTIONS
+       ============================================= */
+    function renderPaymentView() {
+      const config = paymentConfig[selectedPayment];
+      if (!config) return;
+
+      // Icon
+      const iconEl = document.getElementById('piIcon');
+      iconEl.className = `ck-pay-icon ck-pi-icon ${config.iconClass}`;
+      iconEl.innerHTML = `
+        <img src="${config.img}" alt="${config.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <div class="fallback" style="display:none;"><i class="${config.fallbackIcon}"></i></div>`;
+
+      // Title
+      document.getElementById('piTitle').textContent = config.name + ' Payment';
+
+      // Method label for account number field
+      document.getElementById('piMethodLabel').textContent = config.name;
+
+      // Invoice
+      document.getElementById('piInvoice').textContent = orderData.orderId || 'CS' + Date.now();
+
+      // Amount
+      document.getElementById('piAmount').textContent = '৳' + orderData.totalPrice.toLocaleString();
+
+      // Account number
+      document.getElementById('piAccountNum').textContent = config.accountNumber;
+
+      // Steps
+      const stepsHtml = config.steps.map((step, i) => `
+        <div class="ck-pi-step">
+          <div class="ck-pi-step-num">${i + 1}</div>
+          <div class="ck-pi-step-text">${step.text}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('piSteps').innerHTML = stepsHtml;
+
+      // Set amount in steps
+      const amountEl = document.getElementById('stepAmount');
+      if (amountEl) {
+        amountEl.textContent = '৳' + orderData.totalPrice.toLocaleString();
+      }
+
+      // Reset inputs
+      document.getElementById('ckPayAccount').value = '';
+      document.getElementById('ckPayAccount').placeholder = `e.g., Your ${config.name} number`;
+      document.getElementById('ckTxnId').value = '';
+    }
+
+    /* =============================================
+       COPY ACCOUNT NUMBER
+       ============================================= */
+    function copyAccount() {
+      const num = document.getElementById('piAccountNum').textContent;
+      const btn = document.getElementById('copyAccountBtn');
+
+      navigator.clipboard.writeText(num).then(() => {
+        btn.classList.add('copied');
+        btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        toast('Account number copied!', 'success');
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = '<i class="fas fa-copy"></i> Copy';
+        }, 2000);
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = num;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.classList.add('copied');
+        btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+        toast('Account number copied!', 'success');
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = '<i class="fas fa-copy"></i> Copy';
+        }, 2000);
+      });
+    }
+
+    /* =============================================
+       BACK TO CHECKOUT
+       ============================================= */
+    function backToCheckout() {
+      document.getElementById('checkoutView').style.display = 'block';
+      document.getElementById('paymentView').classList.remove('active');
+
+      document.getElementById('step2').className = 'ck-step-item active';
+      document.getElementById('step2').querySelector('.ck-step-num').innerHTML = '2';
+      document.getElementById('stepLine2').className = 'ck-step-line';
+      document.getElementById('step3').className = 'ck-step-item';
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =============================================
+       SEND TO GOOGLE SHEETS
+       ============================================= */
+    async function sendToGoogleSheets(status) {
+      if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL === 'https://script.google.com/macros/s/AKfycbz_fd9L8JrycgrmaZaqtC7joT0jioHV_FRVm4BMDioqSpnHBOHGTuhZb8qBPm05Uuar/exec') return;
+
+      try {
+        const config = paymentConfig[selectedPayment] || {};
+        const sheetData = {
+          timestamp: new Date().toISOString(),
+          orderId: orderData.orderId || '',
+          product: orderData.product || '',
+          package: orderData.package || '',
+          userId: orderData.userId || '',
+          quantity: orderData.quantity || '',
+          unitPrice: orderData.unitPrice || '',
+          totalPrice: orderData.totalPrice || '',
+          currency: orderData.currency || '',
+          category: orderData.cat || '',
+          billingName: orderData.billingName || '',
+          billingPhone: orderData.billingPhone || '',
+          billingEmail: orderData.billingEmail || '',
+          paymentMethod: config.name || selectedPayment || '',
+          paymentAccount: document.getElementById('ckPayAccount')?.value?.trim() || '',
+          transactionId: document.getElementById('ckTxnId')?.value?.trim() || '',
+          receiverAccount: config.accountNumber || '',
+          status: status
+        };
+
+        await fetch(GOOGLE_SHEET_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(sheetData)
+        });
+
+        console.log('Data sent to Google Sheets:', status);
+      } catch (err) {
+        console.error('Google Sheets error:', err);
+      }
+    }
+
+    /* =============================================
+       VERIFY PAYMENT
+       ============================================= */
+    async function verifyPayment() {
+      const payAccount = document.getElementById('ckPayAccount').value.trim();
+      const txnId = document.getElementById('ckTxnId').value.trim();
+
+      if (!payAccount) {
+        toast('Please enter your ' + (paymentConfig[selectedPayment]?.name || 'payment') + ' number', 'error');
+        document.getElementById('ckPayAccount').focus();
+        return;
+      }
+
+      if (!txnId) {
+        toast('Please enter the Transaction ID', 'error');
+        document.getElementById('ckTxnId').focus();
+        return;
+      }
+
+      const sendEl = document.getElementById('ckSending');
+      const btnEl = document.getElementById('verifyBtn');
+
+      sendEl.classList.add('show');
+      btnEl.style.display = 'none';
+
+      // Update order data
+      orderData.paymentAccount = payAccount;
+      orderData.transactionId = txnId;
+      orderData.paymentStatus = 'Verifying';
+      orderData.verifiedAt = new Date().toISOString();
+      orderData.paymentMethodName = paymentConfig[selectedPayment]?.name || selectedPayment;
+      orderData.receiverAccount = paymentConfig[selectedPayment]?.accountNumber || '';
+
+      sessionStorage.setItem('cartStoreOrder', JSON.stringify(orderData));
+
+      // Send all data to Google Sheets
+      await sendToGoogleSheets('Verifying');
+
+      // Simulate verification delay
+      setTimeout(() => {
+        orderData.paymentStatus = 'Confirmed';
+        sessionStorage.setItem('cartStoreOrder', JSON.stringify(orderData));
+
+        // Send confirmed status to Google Sheets
+        sendToGoogleSheets('Confirmed');
+
+        window.location.href = 'confirmation.html';
+      }, 1500);
+    }
+
+    /* =============================================
+       SEARCH
+       ============================================= */
+    const sInput = document.getElementById('searchInput');
+    const mInput = document.getElementById('mSearchInput');
+    const sDrop = document.getElementById('searchDropdown');
+
+    function runSearch(query) {
+      const q = query.trim().toLowerCase();
+      if (q.length < 2) { sDrop.classList.remove('open'); return; }
+      sDrop.innerHTML = '<div class="search-empty"><a href="index.html" style="color:var(--primary);">Go to homepage to search</a></div>';
+      sDrop.classList.add('open');
+      if (window.innerWidth > 768) {
+        const wrapper = document.getElementById('searchWrapper');
+        const rect = wrapper.getBoundingClientRect();
+        sDrop.style.position = 'absolute';
+        sDrop.style.top = (rect.bottom + 6) + 'px';
+        sDrop.style.left = rect.left + 'px';
+        sDrop.style.width = rect.width + 'px';
+      }
+    }
+
+    sInput.addEventListener('input', function() { runSearch(this.value); });
+    mInput.addEventListener('input', function() {
+      runSearch(this.value);
+      if (this.value.trim().length >= 2) {
+        const rect = this.getBoundingClientRect();
+        sDrop.style.position = 'fixed';
+        sDrop.style.top = (rect.bottom + 6) + 'px';
+        sDrop.style.left = '12px';
+        sDrop.style.right = '12px';
+        sDrop.style.width = 'auto';
+      }
+    });
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.search-wrapper') && !e.target.closest('.m-search') && !e.target.closest('.search-dropdown')) {
+        sDrop.classList.remove('open');
+      }
+    });
+
+    function doSearch() { runSearch(sInput.value); sInput.focus(); }
+
+    /* =============================================
+       MOBILE MENU
+       ============================================= */
+    const mobToggle = document.getElementById('mobToggle');
+    const navBar = document.getElementById('navBar');
+
+    mobToggle.addEventListener('click', () => {
+      navBar.classList.toggle('open');
+      const ic = mobToggle.querySelector('i');
+      ic.className = navBar.classList.contains('open') ? 'fas fa-times' : 'fas fa-bars';
+    });
+
+    document.querySelectorAll('.nav-link').forEach(l =>
+      l.addEventListener('click', () => {
+        navBar.classList.remove('open');
+        mobToggle.querySelector('i').className = 'fas fa-bars';
+      })
+    );
+
+    /* =============================================
+       SCROLL TOP
+       ============================================= */
+    window.addEventListener('scroll', () => {
+      document.getElementById('scrollTop').classList.toggle('show', window.scrollY > 400);
+    });
+
+    /* =============================================
+       TOAST
+       ============================================= */
+    function toast(msg, type = '') {
+      const w = document.getElementById('toastWrap');
+      const t = document.createElement('div');
+      t.className = 'toast ' + type;
+      t.innerHTML = `<i class="fas ${type==='error'?'fa-exclamation-circle':type==='success'?'fa-check-circle':'fa-info-circle'}"></i> ${msg}`;
+      w.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translateX(100%)';
+        t.style.transition = 'all 0.3s';
+        setTimeout(() => t.remove(), 300);
+      }, 3000);
+    }
+
+    /* =============================================
+       INIT
+       ============================================= */
+    document.addEventListener('DOMContentLoaded', loadOrder);
+  </script>
+
+</body>
+</html>

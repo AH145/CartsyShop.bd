@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login – CartStore.com</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='20' width='100' height='100' fill='%232563EB'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>C</text></svg>">
+</head>
+<body>
+
+  <header class="header">
+    <div class="container">
+      <a href="index.html" class="logo"><div class="logo-icon"><i class="fas fa-bolt"></i></div><div class="logo-text">Cart<span>Store</span></div></a>
+      <div class="header-actions">
+        <a href="index.html" class="header-action-btn"><i class="fas fa-home"></i><span>Home</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="login-page">
+    <div class="container">
+      <div class="login-card">
+        <div class="login-header">
+          <div class="login-logo"><i class="fas fa-bolt"></i></div>
+          <h1 id="authTitle">Welcome Back</h1>
+          <p id="authSubtitle">Login to your CartStore account</p>
+        </div>
+        <div class="login-body">
+          <!-- Google Sign In -->
+          <button class="google-btn" onclick="googleSignIn()">
+            <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            Continue with Google
+          </button>
+
+          <div class="login-divider"><span>or</span></div>
+
+          <!-- Login Form -->
+          <form id="loginForm" onsubmit="return false;">
+            <div class="form-group" id="nameGroup" style="display:none;">
+              <label><i class="fas fa-user"></i> Full Name</label>
+              <input type="text" id="regName" class="login-input" placeholder="John Doe">
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-envelope"></i> Email Address</label>
+              <input type="email" id="authEmail" class="login-input" placeholder="your@gmail.com" required>
+              <div class="login-error" id="emailError">Use a valid email (gmail.com, hotmail.com, etc.)</div>
+            </div>
+            <div class="form-group">
+              <label><i class="fas fa-lock"></i> Password</label>
+              <input type="password" id="authPassword" class="login-input" placeholder="••••••••" required>
+              <div class="login-error" id="passError">Password must be at least 6 characters</div>
+            </div>
+            <div class="form-group" id="confirmPassGroup" style="display:none;">
+              <label><i class="fas fa-lock"></i> Confirm Password</label>
+              <input type="password" id="authConfirmPassword" class="login-input" placeholder="••••••••">
+              <div class="login-error" id="confirmPassError">Passwords do not match</div>
+            </div>
+            <button type="button" class="login-btn" id="authBtn" onclick="handleAuth()">
+              <i class="fas fa-sign-in-alt"></i> <span id="authBtnText">Login</span>
+            </button>
+          </form>
+
+          <div class="login-switch">
+            <span id="switchText">Don't have an account?</span>
+            <a id="switchLink" onclick="toggleAuth()">Register</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const validDomains = ['gmail.com','yahoo.com','hotmail.com','outlook.com','live.com','icloud.com','protonmail.com','aol.com','mail.com','yandex.com','zoho.com','me.com','fastmail.com','rediffmail.com'];
+
+    let isRegister = false;
+
+    function toggleAuth() {
+      isRegister = !isRegister;
+      document.getElementById('nameGroup').style.display = isRegister ? 'block' : 'none';
+      document.getElementById('confirmPassGroup').style.display = isRegister ? 'block' : 'none';
+      document.getElementById('authTitle').textContent = isRegister ? 'Create Account' : 'Welcome Back';
+      document.getElementById('authSubtitle').textContent = isRegister ? 'Register a new CartStore account' : 'Login to your CartStore account';
+      document.getElementById('authBtnText').textContent = isRegister ? 'Register' : 'Login';
+      document.getElementById('switchText').textContent = isRegister ? 'Already have an account?' : "Don't have an account?";
+      document.getElementById('switchLink').textContent = isRegister ? 'Login' : 'Register';
+    }
+
+    function isValidEmail(email) {
+      const e = email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return false;
+      const domain = e.split('@')[1];
+      return validDomains.includes(domain) || (domain && domain.includes('.') && domain.split('.').pop().length >= 2);
+    }
+
+    function handleAuth() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      let valid = true;
+
+      // Validate email
+      if (!isValidEmail(email)) {
+        document.getElementById('emailError').classList.add('show');
+        valid = false;
+      } else { document.getElementById('emailError').classList.remove('show'); }
+
+      // Validate password
+      if (password.length < 6) {
+        document.getElementById('passError').classList.add('show');
+        valid = false;
+      } else { document.getElementById('passError').classList.remove('show'); }
+
+      if (isRegister) {
+        const name = document.getElementById('regName').value.trim();
+        const confirmPass = document.getElementById('authConfirmPassword').value;
+        if (password !== confirmPass) {
+          document.getElementById('confirmPassError').classList.add('show');
+          valid = false;
+        } else { document.getElementById('confirmPassError').classList.remove('show'); }
+      }
+
+      if (!valid) return;
+
+      // Check if user exists in localStorage
+      const users = JSON.parse(localStorage.getItem('cartStoreUsers') || '[]');
+      const existingUser = users.find(u => u.email === email.toLowerCase());
+
+      if (isRegister) {
+        if (existingUser) { showToast('Email already registered. Please login.', 'error'); return; }
+        const newUser = {
+          id: 'USR-' + Date.now().toString().slice(-6),
+          name: document.getElementById('regName').value.trim(),
+          email: email.toLowerCase(),
+          password: password,
+          phone: '',
+          avatar: '',
+          wallet: 0,
+          referralCode: 'REF-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+          referralEarnings: 0,
+          joinedAt: new Date().toISOString()
+        };
+        users.push(newUser);
+        localStorage.setItem('cartStoreUsers', JSON.stringify(users));
+        localStorage.setItem('cartStoreCurrentUser', JSON.stringify(newUser));
+        showToast('Account created successfully!', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+      } else {
+        if (!existingUser) { showToast('Account not found. Please register first.', 'error'); return; }
+        if (existingUser.password !== password) { showToast('Incorrect password', 'error'); return; }
+        localStorage.setItem('cartStoreCurrentUser', JSON.stringify(existingUser));
+        showToast('Login successful!', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+      }
+    }
+
+    function googleSignIn() {
+      // Simulate Google sign-in
+      const email = prompt('Enter your Gmail address:');
+      if (!email || !email.includes('@')) { showToast('Please enter a valid email', 'error'); return; }
+      const users = JSON.parse(localStorage.getItem('cartStoreUsers') || '[]');
+      let user = users.find(u => u.email === email.toLowerCase());
+      if (!user) {
+        user = {
+          id: 'USR-' + Date.now().toString().slice(-6),
+          name: email.split('@')[0],
+          email: email.toLowerCase(),
+          password: 'google_' + Date.now(),
+          phone: '',
+          avatar: '',
+          wallet: 0,
+          referralCode: 'REF-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+          referralEarnings: 0,
+          joinedAt: new Date().toISOString()
+        };
+        users.push(user);
+        localStorage.setItem('cartStoreUsers', JSON.stringify(users));
+      }
+      localStorage.setItem('cartStoreCurrentUser', JSON.stringify(user));
+      showToast('Google sign-in successful!', 'success');
+      setTimeout(() => window.location.href = 'dashboard.html', 1000);
+    }
+
+    function showToast(msg, type='info') {
+      const c = document.getElementById('toastContainer'), t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = `<i class="fas ${type==='success'?'fa-circle-check':type==='error'?'fa-circle-exclamation':'fa-circle-info'}"></i> ${msg}`;
+      c.appendChild(t);
+      setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(40px)'; t.style.transition = 'all 0.3s'; setTimeout(() => t.remove(), 300); }, 3000);
+    }
+  </script>
+</body>
+</html>
